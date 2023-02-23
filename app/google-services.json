@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "375404736971",
+    "firebase_url": "https://knowledge-manage-system-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "knowledge-manage-system",
+    "storage_bucket": "knowledge-manage-system.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:375404736971:android:9e2a8a4fa66d52f674864e",
+        "android_client_info": {
+          "package_name": "com.gr8.knowledgemanagersystem"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "375404736971-7m5b67ldol7unulghge5v42o05ifg60o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUCghvkzsP316mq04YEjUXyZ2dZrp_-HM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "375404736971-7m5b67ldol7unulghge5v42o05ifg60o.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
