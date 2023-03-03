@@ -6,6 +6,8 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import android.app.Activity;
 import android.content.ContentResolver;
@@ -23,13 +25,19 @@ import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
+import com.gr8.knowledgemanagersystem.adapter.GroupAdapter;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
+
+import java.util.ArrayList;
 
 public class MainDashboard extends AppCompatActivity {
     FirebaseAuth mAuth;
@@ -42,6 +50,10 @@ public class MainDashboard extends AppCompatActivity {
     TextView txtName;
     EditText inputGroupName, inputFileName;
     Button btnCreateGroup, btnUploadFile;
+
+    RecyclerView recyclerView;
+    GroupAdapter groupAdapter;
+    ArrayList<String> groupList;
 
     Uri fileUri;
 
@@ -62,8 +74,17 @@ public class MainDashboard extends AppCompatActivity {
         btnUploadFile = this.findViewById(R.id.btnUpload);
         btnCreateGroup = this.findViewById(R.id.btnCreateTeam);
 
+        recyclerView = this.findViewById(R.id.layoutRecycler);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        groupList = new ArrayList<>();
+        groupAdapter = new GroupAdapter(this,groupList);
+        recyclerView.setAdapter(groupAdapter);
+
         txtName = this.findViewById(R.id.txtName);
         txtName.setText(mAuth.getCurrentUser().getEmail());
+        LoadAllGroup();
+
 
         btnCreateGroup.setOnClickListener(view -> {
             CreateGroup(inputGroupName.getText().toString());
@@ -77,7 +98,7 @@ public class MainDashboard extends AppCompatActivity {
         Group group = new Group(groupName);
         daoGroups.createDB(group).addOnCompleteListener(task -> {
             CreateToast("Group created!");
-
+            LoadAllGroup();
         }).addOnFailureListener(e -> {
            CreateToast(e.getMessage());
         });
@@ -117,6 +138,27 @@ public class MainDashboard extends AppCompatActivity {
                     }
                 }
             });
+
+    void LoadAllGroup(){
+        DatabaseReference ref = daoFile.GetDBGroupReference();
+        ref.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                groupList.clear();
+                for(DataSnapshot data : snapshot.getChildren()){
+                    String value = data.getKey();
+                    groupList.add(value);
+                }
+                groupAdapter.notifyDataSetChanged();
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+
+    }
+
     void CreateToast(String text){
         Toast.makeText(MainDashboard.this,text,Toast.LENGTH_SHORT).show();
 

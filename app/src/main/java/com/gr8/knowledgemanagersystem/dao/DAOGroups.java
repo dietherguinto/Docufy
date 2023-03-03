@@ -20,9 +20,9 @@ public class DAOGroups {
 
     public DAOGroups(){
         db = FirebaseDatabase.getInstance();
-        dbGroup = db.getReference("Teams");
+        dbGroup = db.getReference("Groups");
         storage = FirebaseStorage.getInstance();
-        storageGroup = storage.getReference("Teams");
+        storageGroup = storage.getReference("Groups");
     }
     public Task<Void> createDB(Group group){
         return dbGroup.child(group.getGroupName()).setValue(group);

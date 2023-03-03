@@ -13,10 +13,8 @@ import com.gr8.knowledgemanagersystem.object.Group;
 
 public class DAOFile {
 
-    FirebaseDatabase db;
     DatabaseReference dbGroup;
 
-    FirebaseStorage storage;
     StorageReference storageGroup;
 
     public DAOFile(){
@@ -28,5 +26,8 @@ public class DAOFile {
     }
     public Task<Void> uploadFileDB(File file, Group group){
         return dbGroup.child(group.getGroupName()).child(file.getFileName()).setValue(file);
+    }
+    public DatabaseReference GetDBGroupReference(){
+        return dbGroup;
     }
 }
