@@ -13,13 +13,11 @@ import com.gr8.knowledgemanagersystem.object.Group;
 
 public class DAOFile {
 
-    DatabaseReference dbGroup;
 
     StorageReference storageGroup;
     private static DAOFile instance =null;
 
     private DAOFile(){
-        dbGroup = FirebaseDatabase.getInstance().getReference("Groups");
         storageGroup = FirebaseStorage.getInstance().getReference("Groups");
     }
     public static DAOFile getInstance(){
@@ -32,9 +30,6 @@ public class DAOFile {
         return storageGroup.child(group.getGroupName()).child(name+"."+fileExtension).putFile(fileUri);
     }
     public Task<Void> uploadFileDB(File file, Group group){
-        return dbGroup.child(group.getGroupName()).child(file.getFileName()).setValue(file);
-    }
-    public DatabaseReference GetDBGroupReference(){
-        return dbGroup;
+        return DAOGroups.getInstance().getDbGroup().child(group.getGroupName()).child(file.getFileName()).setValue(file);
     }
 }

@@ -22,8 +22,12 @@ public class Group implements Serializable{
         this.parentGroup = parentGroup;
     }
     public DatabaseReference getGroupPath(){
-        if(parentGroup==null)return DAOGroups.getInstance().getDbGroup();
-        return parentGroup.getGroupPath().child(groupName);
+        if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(groupName);
+        return parentGroup.getGroupPath(true).child(groupName);
+    }
+    private DatabaseReference getGroupPath(boolean recursive){
+        if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(groupName).child("children");
+        return parentGroup.getGroupPath(true).child(groupName).child("children");
     }
     public String getGroupName() {
         return groupName;

@@ -35,7 +35,7 @@ public class DAOGroups {
         return DAOGroups.instance;
     }
      public Task<Void> createDB(Group newGroup,Group currentGroup){
-        return currentGroup.getGroupPath().child(newGroup.getGroupName()).setValue(newGroup.toMap());
+        return currentGroup.getGroupPath().child("children").child(newGroup.getGroupName()).setValue(newGroup.toMap());
     }
     public Task<Void> createDB(Group newGroup){
         //Map<String, Object> newGroupMap = newGroup.toMap();

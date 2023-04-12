@@ -89,8 +89,6 @@ public class MainDashboard extends AppCompatActivity {
         groupAdapter = new GroupAdapter(this,groupList, getRecyclerViewMethod());
         recyclerView.setAdapter(groupAdapter);
 
-/*        txtName = this.findViewById(R.id.txtName);
-        txtName.setText(mAuth.getCurrentUser().getEmail());*/
         LoadAllGroup();
 
         btnAddGroup.setOnClickListener(v -> {
@@ -157,8 +155,7 @@ public class MainDashboard extends AppCompatActivity {
             });*/
 
     void LoadAllGroup(){
-        DatabaseReference ref = daoFile.GetDBGroupReference();
-        ref.addListenerForSingleValueEvent(new ValueEventListener() {
+        daoGroups.getDbGroup().addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 groupList.clear();
