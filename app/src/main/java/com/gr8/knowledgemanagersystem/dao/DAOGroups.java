@@ -10,6 +10,8 @@ import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
 import com.gr8.knowledgemanagersystem.object.Group;
 
+import java.util.Map;
+
 public class DAOGroups {
 
     FirebaseDatabase db;
@@ -18,15 +20,28 @@ public class DAOGroups {
     FirebaseStorage storage;
     StorageReference storageGroup;
 
-    public DAOGroups(){
+    private static DAOGroups instance;
+
+    private DAOGroups(){
         db = FirebaseDatabase.getInstance();
         dbGroup = db.getReference("Groups");
         storage = FirebaseStorage.getInstance();
         storageGroup = storage.getReference("Groups");
     }
-    public Task<Void> createDB(Group group){
-        return dbGroup.child(group.getGroupName()).setValue(group);
+    public static DAOGroups getInstance(){
+        if(DAOGroups.instance==null){
+            DAOGroups.instance = new DAOGroups();
+        }
+        return DAOGroups.instance;
     }
+     public Task<Void> createDB(Group newGroup,Group currentGroup){
+        return currentGroup.getGroupPath().child(newGroup.getGroupName()).setValue(newGroup.toMap());
+    }
+    public Task<Void> createDB(Group newGroup){
+        //Map<String, Object> newGroupMap = newGroup.toMap();
+        return dbGroup.child(newGroup.getGroupName()).setValue(newGroup.toMap());
+    }
+    public DatabaseReference getDbGroup(){return dbGroup;}
     public UploadTask uploadFile(Uri fileUri, String fileExtension,String name){
        return storageGroup.child(name+"."+fileExtension).putFile(fileUri);
     }

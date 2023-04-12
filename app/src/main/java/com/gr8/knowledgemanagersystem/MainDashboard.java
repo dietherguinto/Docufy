@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Intent;
 import android.net.Uri;
@@ -21,9 +22,6 @@ import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -37,7 +35,9 @@ import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 
+import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 public class MainDashboard extends AppCompatActivity {
     FirebaseAuth mAuth;
@@ -48,12 +48,22 @@ public class MainDashboard extends AppCompatActivity {
     DAOGroups daoGroups;
     DAOFile daoFile;
     TextView txtName;
-    EditText inputGroupName, inputFileName;
-    Button btnCreateGroup, btnUploadFile;
+    //EditText inputGroupName, inputFileName;
+    Button btnAddGroup;
+
+    AlertDialog.Builder dialogBuilder;
+    //GroupDialog
+    AlertDialog groupDialog;
+    EditText pop_inputGroupName;
+    Button pop_btnCreateGroup, pop_btnCancel;
 
     RecyclerView recyclerView;
     GroupAdapter groupAdapter;
-    ArrayList<String> groupList;
+    ArrayList<Group> groupList;
+
+    String groupName;
+
+ //   ActivityResultLauncher<Intent> uploadActivityLauncher;
 
     Uri fileUri;
 
@@ -61,38 +71,43 @@ public class MainDashboard extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main_dashboard);
+        getSupportActionBar().hide();
 
         mAuth = FirebaseAuth.getInstance();
         db = FirebaseDatabase.getInstance();
         storage = FirebaseStorage.getInstance();
 
-        daoGroups = new DAOGroups();
-        daoFile = new DAOFile();
+        daoGroups = DAOGroups.getInstance();
+        daoFile = DAOFile.getInstance();
 
-        inputGroupName = this.findViewById(R.id.inputFolderName);
-        inputFileName = this.findViewById(R.id.inputFileName);
-        btnUploadFile = this.findViewById(R.id.btnUpload);
-        btnCreateGroup = this.findViewById(R.id.btnCreateTeam);
+        btnAddGroup = this.findViewById(R.id.btnAdd);
 
         recyclerView = this.findViewById(R.id.layoutRecycler);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         groupList = new ArrayList<>();
-        groupAdapter = new GroupAdapter(this,groupList);
+        groupAdapter = new GroupAdapter(this,groupList, getRecyclerViewMethod());
         recyclerView.setAdapter(groupAdapter);
 
-        txtName = this.findViewById(R.id.txtName);
-        txtName.setText(mAuth.getCurrentUser().getEmail());
+/*        txtName = this.findViewById(R.id.txtName);
+        txtName.setText(mAuth.getCurrentUser().getEmail());*/
         LoadAllGroup();
 
-
+        btnAddGroup.setOnClickListener(v -> {
+            CreateGroupDialog();
+        });
+/*        uploadActivityLauncher = UploadManager.getInstance().getUploadActivityLauncher(
+                MainDashboard.this,inputGroupName.getText().toString(),inputFileName.getText().toString()
+        );
         btnCreateGroup.setOnClickListener(view -> {
             CreateGroup(inputGroupName.getText().toString());
         });
         btnUploadFile.setOnClickListener(view ->{
             UploadFile();
-        });
+        });*/
+
     }
+
     void CreateGroup(String groupName){
 
         Group group = new Group(groupName);
@@ -104,15 +119,17 @@ public class MainDashboard extends AppCompatActivity {
         });
     }
     void UploadFile(){
+
         Intent uploadIntent = new Intent();
         uploadIntent.setAction(Intent.ACTION_GET_CONTENT);
 
-        // We will be redirected to choose pdf
+        // We will be redirected to choose file
         uploadIntent.setType("*/*");
 
-        uploadActivityLauncher.launch(uploadIntent);
+        //uploadActivityLauncher.launch(uploadIntent);
     }
-    ActivityResultLauncher<Intent> uploadActivityLauncher = registerForActivityResult(
+
+ /*   ActivityResultLauncher<Intent> uploadActivityLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             new ActivityResultCallback<ActivityResult>() {
                 @Override
@@ -137,7 +154,7 @@ public class MainDashboard extends AppCompatActivity {
 
                     }
                 }
-            });
+            });*/
 
     void LoadAllGroup(){
         DatabaseReference ref = daoFile.GetDBGroupReference();
@@ -146,8 +163,8 @@ public class MainDashboard extends AppCompatActivity {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 groupList.clear();
                 for(DataSnapshot data : snapshot.getChildren()){
-                    String value = data.getKey();
-                    groupList.add(value);
+                    Group group = Group.fromMap((HashMap<String, Object>)data.getValue());
+                    groupList.add(group);
                 }
                 groupAdapter.notifyDataSetChanged();
             }
@@ -158,12 +175,38 @@ public class MainDashboard extends AppCompatActivity {
         });
 
     }
+    void CreateGroupDialog(){
+        dialogBuilder = new AlertDialog.Builder(this);
+        final View groupPopView = getLayoutInflater().inflate(R.layout.dialog_group,null);
 
+        pop_inputGroupName = groupPopView.findViewById(R.id.inputGroupName);
+        pop_btnCancel = groupPopView.findViewById(R.id.btnCancel);
+        pop_btnCreateGroup = groupPopView.findViewById(R.id.btnCreate);
+
+        pop_btnCancel.setOnClickListener(v -> {
+            groupDialog.hide();
+        });
+        pop_btnCreateGroup.setOnClickListener(v -> {
+            CreateGroup(pop_inputGroupName.getText().toString());
+            groupDialog.hide();
+        });
+        dialogBuilder.setView(groupPopView);
+        groupDialog = dialogBuilder.create();
+        groupDialog.show();
+    }
+    GroupAdapter.RecyclerViewMethods getRecyclerViewMethod(){
+        return (v, position) -> {
+          Intent intent = new Intent(getApplicationContext(),FolderFragment.class);
+          intent.putExtra("group", (Serializable) groupList.get(position));
+          startActivity(intent);
+        };
+    }
     void CreateToast(String text){
         Toast.makeText(MainDashboard.this,text,Toast.LENGTH_SHORT).show();
 
     }
     private String getFileExtension(Uri uriFile){
+
         ContentResolver contentResolver = getContentResolver();
         MimeTypeMap mime = MimeTypeMap.getSingleton();
         return mime.getExtensionFromMimeType(contentResolver.getType(uriFile));

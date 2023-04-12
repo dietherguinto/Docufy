@@ -6,6 +6,7 @@
     <Button
         android:id="@+id/btnTeam"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="122dp"
+        android:layout_margin="10dp"
         android:text="Team name" />
 </androidx.cardview.widget.CardView>

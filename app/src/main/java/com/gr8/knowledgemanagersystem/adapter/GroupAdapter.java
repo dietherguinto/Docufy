@@ -10,17 +10,20 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.gr8.knowledgemanagersystem.R;
+import com.gr8.knowledgemanagersystem.object.Group;
 
 import java.util.ArrayList;
 
 public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.MyViewHolder>{
 
     Context context;
-    ArrayList<String> groupList;
+    ArrayList<Group> groupList;
+    RecyclerViewMethods viewMethods;
 
-    public GroupAdapter(Context context,ArrayList<String> groupList){
+    public GroupAdapter(Context context,ArrayList<Group> groupList,RecyclerViewMethods recyclerViewMethods){
         this.context = context;
         this.groupList = groupList;
+        this.viewMethods = recyclerViewMethods;
     }
 
     @NonNull
@@ -32,10 +35,16 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.MyViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull MyViewHolder holder, int position) {
-        String name = groupList.get(position);
+        Group group = groupList.get(position);
+        String name = group.getGroupName();
         holder.btnTeam.setText(name);
+        holder.folderName = name;
+        holder.btnTeam.setOnClickListener((view)-> viewMethods.OnClick(view,position));
     }
 
+    public interface RecyclerViewMethods {
+        public void OnClick(View v, int position);
+    }
     @Override
     public int getItemCount() {
         return groupList.size();
@@ -43,11 +52,16 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.MyViewHolder
 
     public static class MyViewHolder extends RecyclerView.ViewHolder{
 
+        String folderName;
         Button btnTeam;
         public MyViewHolder(@NonNull View itemView) {
             super(itemView);
 
             btnTeam = itemView.findViewById(R.id.btnTeam);
+
+        }
+        public String getFolderName(){
+            return folderName;
         }
     }
 }

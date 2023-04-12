@@ -4,4 +4,5 @@ public class GroupFolder {
 
     String groupName;
     String groupLink;
+
 }

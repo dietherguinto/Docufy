@@ -16,10 +16,17 @@ public class DAOFile {
     DatabaseReference dbGroup;
 
     StorageReference storageGroup;
+    private static DAOFile instance =null;
 
-    public DAOFile(){
+    private DAOFile(){
         dbGroup = FirebaseDatabase.getInstance().getReference("Groups");
         storageGroup = FirebaseStorage.getInstance().getReference("Groups");
+    }
+    public static DAOFile getInstance(){
+        if(DAOFile.instance==null){
+            DAOFile.instance = new DAOFile();
+        }
+        return DAOFile.instance;
     }
     public UploadTask uploadFileStorage(Uri fileUri, String fileExtension, String name,Group group){
         return storageGroup.child(group.getGroupName()).child(name+"."+fileExtension).putFile(fileUri);
