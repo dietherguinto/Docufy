@@ -10,8 +10,6 @@ import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
 import com.gr8.knowledgemanagersystem.object.Group;
 
-import java.util.Map;
-
 public class DAOGroups {
 
     FirebaseDatabase db;
@@ -35,7 +33,7 @@ public class DAOGroups {
         return DAOGroups.instance;
     }
      public Task<Void> createDB(Group newGroup,Group currentGroup){
-        return currentGroup.getGroupPath().child("children").child(newGroup.getGroupName()).setValue(newGroup.toMap());
+        return currentGroup.getGroupDbPath().child("children").child(newGroup.getGroupName()).setValue(newGroup.toMap());
     }
     public Task<Void> createDB(Group newGroup){
         //Map<String, Object> newGroupMap = newGroup.toMap();

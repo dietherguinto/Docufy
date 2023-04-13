@@ -1,15 +1,10 @@
 package com.gr8.knowledgemanagersystem;
 
-import androidx.activity.result.ActivityResult;
-import androidx.activity.result.ActivityResultCallback;
-import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ContentResolver;
 import android.content.Intent;
@@ -32,7 +27,6 @@ import com.google.firebase.storage.FirebaseStorage;
 import com.gr8.knowledgemanagersystem.adapter.GroupAdapter;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
-import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 
 import java.io.Serializable;
@@ -82,7 +76,7 @@ public class MainDashboard extends AppCompatActivity {
 
         btnAddGroup = this.findViewById(R.id.btnAdd);
 
-        recyclerView = this.findViewById(R.id.layoutRecycler);
+        recyclerView = this.findViewById(R.id.layoutFolderRecycler);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         groupList = new ArrayList<>();

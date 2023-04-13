@@ -1,7 +1,8 @@
 package com.gr8.knowledgemanagersystem.object;
 
 import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.storage.StorageReference;
+import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 
 import java.io.Serializable;
@@ -21,13 +22,21 @@ public class Group implements Serializable{
         this.groupName = groupName;
         this.parentGroup = parentGroup;
     }
-    public DatabaseReference getGroupPath(){
+    public DatabaseReference getGroupDbPath(){
         if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(groupName);
-        return parentGroup.getGroupPath(true).child(groupName);
+        return parentGroup.getGroupDbPath(true).child(groupName);
     }
-    private DatabaseReference getGroupPath(boolean recursive){
+    private DatabaseReference getGroupDbPath(boolean recursive){
         if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(groupName).child("children");
-        return parentGroup.getGroupPath(true).child(groupName).child("children");
+        return parentGroup.getGroupDbPath(true).child(groupName).child("children");
+    }
+    public StorageReference getGroupStoragePath(){
+        if(parentGroup==null)return DAOFile.getInstance().getStorageGroup().child(groupName);
+        return parentGroup.getGroupStoragePath(true).child(groupName);
+    }
+    public StorageReference getGroupStoragePath(boolean recursive){
+        if(parentGroup==null)return DAOFile.getInstance().getStorageGroup().child(groupName).child("children");
+        return parentGroup.getGroupStoragePath(true).child(groupName).child("children");
     }
     public String getGroupName() {
         return groupName;

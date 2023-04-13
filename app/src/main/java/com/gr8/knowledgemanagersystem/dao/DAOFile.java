@@ -3,8 +3,6 @@ package com.gr8.knowledgemanagersystem.dao;
 import android.net.Uri;
 
 import com.google.android.gms.tasks.Task;
-import com.google.firebase.database.DatabaseReference;
-import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -27,9 +25,10 @@ public class DAOFile {
         return DAOFile.instance;
     }
     public UploadTask uploadFileStorage(Uri fileUri, String fileExtension, String name,Group group){
-        return storageGroup.child(group.getGroupName()).child(name+"."+fileExtension).putFile(fileUri);
+        return group.getGroupStoragePath().child("files").child(name+"."+fileExtension).putFile(fileUri);
     }
     public Task<Void> uploadFileDB(File file, Group group){
-        return DAOGroups.getInstance().getDbGroup().child(group.getGroupName()).child(file.getFileName()).setValue(file);
+        return group.getGroupDbPath().child("files").child(file.getFileName()).setValue(file);
     }
+    public StorageReference getStorageGroup(){return storageGroup;}
 }

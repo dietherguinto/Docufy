@@ -1,34 +1,51 @@
 package com.gr8.knowledgemanagersystem;
 
+import androidx.activity.result.ActivityResult;
+import androidx.activity.result.ActivityResultCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.documentfile.provider.DocumentFile;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ContentResolver;
+import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
+import android.webkit.MimeTypeMap;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
 import com.gr8.knowledgemanagersystem.adapter.GroupAdapter;
+import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
+import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class FolderFragment extends AppCompatActivity {
+public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMenuItemClickListener {
 
     //Singletons
     DAOGroups daoGroups;
+    DAOFile daoFile;
+    FirebaseAuth mAuth;
     //
     //Class properties
     Group currentGroup;
@@ -41,11 +58,17 @@ public class FolderFragment extends AppCompatActivity {
     GroupAdapter groupAdapter;
     ArrayList<Group> groupList;
     //
+    //File Upload Variables
+    AlertDialog fileDialog;
+    EditText popFile_inputFileName;
+    Button popFile_btnUpload, popFile_btnCancel;
+
+    //
     //GroupDialog Variables
     AlertDialog.Builder dialogBuilder;
     AlertDialog groupDialog;
-    EditText pop_inputGroupName;
-    Button pop_btnCreateGroup, pop_btnCancel;
+    EditText popGroup_inputGroupName;
+    Button popGroup_btnCreateGroup, popGroup_btnCancel;
     //
 
     @Override
@@ -57,14 +80,16 @@ public class FolderFragment extends AppCompatActivity {
         txtFolderName = this.findViewById(R.id.txtFolderName);
         btnOpenFolder = this.findViewById(R.id.btnOptions);
 
-        recyclerView = this.findViewById(R.id.layoutRecycler);
+        recyclerView = this.findViewById(R.id.layoutFolderRecycler);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         groupList = new ArrayList<>();
         groupAdapter = new GroupAdapter(this,groupList, getRecyclerViewMethod());
         recyclerView.setAdapter(groupAdapter);
 
+        mAuth = FirebaseAuth.getInstance();
         daoGroups = DAOGroups.getInstance();
+        daoFile = DAOFile.getInstance();
 
         currentGroup = (Group)getIntent().getSerializableExtra("group");
         if (currentGroup!= null) {
@@ -75,13 +100,13 @@ public class FolderFragment extends AppCompatActivity {
         LoadAllGroup();
 
         btnOpenFolder.setOnClickListener(v->{
-            CreateGroupDialog();
+            showMenu(v);
         });
 
     }
     //Recyclerview Methods
     void LoadAllGroup(){
-        currentGroup.getGroupPath().child("children").addListenerForSingleValueEvent(new ValueEventListener() {
+        currentGroup.getGroupDbPath().child("children").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 groupList.clear();
@@ -108,20 +133,111 @@ public class FolderFragment extends AppCompatActivity {
         };
     }
     //
+    //Pop Up Menu
+    void showMenu(View view){
+        PopupMenu popup = new PopupMenu(this,view);
+        popup.setOnMenuItemClickListener(this);
+        popup.inflate(R.menu.popup_menu);
+        popup.show();
+    }
+
+    @Override
+    public boolean onMenuItemClick(MenuItem item) {
+        switch (item.getItemId()){
+            case R.id.popupCreate:
+                CreateGroupDialog();
+                return true;
+            case R.id.popupUpload:
+                ChooseFile();
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    //
+    //File Upload Methods
+    void CreateFileDialog(Uri fileUri){
+        dialogBuilder = new AlertDialog.Builder(this);
+        final View filePopView = getLayoutInflater().inflate(R.layout.dialog_file,null);
+
+        popFile_inputFileName = filePopView.findViewById(R.id.inputFileName);
+        popFile_btnCancel = filePopView.findViewById(R.id.btnCancel);
+        popFile_btnUpload = filePopView.findViewById(R.id.btnUpload);
+
+        popFile_inputFileName.setText(getFileNameFromUri(this,fileUri));
+        popFile_btnCancel.setOnClickListener(v -> {
+            fileDialog.hide();
+        });
+        popFile_btnUpload.setOnClickListener(v -> {
+            UploadFile(fileUri,popFile_inputFileName.getText().toString());
+            fileDialog.hide();
+        });
+        dialogBuilder.setView(filePopView);
+        fileDialog = dialogBuilder.create();
+        fileDialog.show();
+    }
+    void ChooseFile(){
+        Intent uploadIntent = new Intent();
+        uploadIntent.setAction(Intent.ACTION_GET_CONTENT);
+
+        // We will be redirected to choose file
+        uploadIntent.setType("*/*");
+        uploadActivityLauncher.launch(uploadIntent);
+    }
+
+    ActivityResultLauncher<Intent> uploadActivityLauncher = registerForActivityResult(
+               new ActivityResultContracts.StartActivityForResult(),
+               new ActivityResultCallback<ActivityResult>() {
+                   @Override
+                   public void onActivityResult(ActivityResult result) {
+                       if (result.getResultCode() == Activity.RESULT_OK) {
+
+                           Intent data = result.getData();
+                           Uri fileUri = data.getData();
+                           CreateFileDialog(fileUri);
+
+                       }
+                   }
+               });
+    void UploadFile(Uri fileUri, String fileName){
+        daoFile.uploadFileStorage(fileUri,getFileExtension(fileUri),fileName,currentGroup)
+                .addOnCompleteListener(task -> {
+
+                    File file = new File(fileName,mAuth.getCurrentUser().getEmail());
+                    daoFile.uploadFileDB(file,currentGroup).addOnCompleteListener(task1 -> {
+                        CreateToast("Upload Success");
+                    });
+                }).addOnFailureListener(exception -> {
+                    CreateToast(exception.getMessage());
+                });
+    }
+    private String getFileExtension(Uri uriFile){
+
+        ContentResolver contentResolver = getContentResolver();
+        MimeTypeMap mime = MimeTypeMap.getSingleton();
+        return mime.getExtensionFromMimeType(contentResolver.getType(uriFile));
+    }
+    String getFileNameFromUri(Context context, Uri uri){
+        DocumentFile file = DocumentFile.fromSingleUri(context, uri);
+        String nameWithoutExtension = file.getName().replaceFirst("[.][^.]+$", "");
+        return nameWithoutExtension;
+    }
+    //
     //Folder Creation Methods
     void CreateGroupDialog(){
         dialogBuilder = new AlertDialog.Builder(this);
         final View groupPopView = getLayoutInflater().inflate(R.layout.dialog_group,null);
 
-        pop_inputGroupName = groupPopView.findViewById(R.id.inputGroupName);
-        pop_btnCancel = groupPopView.findViewById(R.id.btnCancel);
-        pop_btnCreateGroup = groupPopView.findViewById(R.id.btnCreate);
+        popGroup_inputGroupName = groupPopView.findViewById(R.id.inputGroupName);
+        popGroup_btnCancel = groupPopView.findViewById(R.id.btnCancel);
+        popGroup_btnCreateGroup = groupPopView.findViewById(R.id.btnCreate);
 
-        pop_btnCancel.setOnClickListener(v -> {
+        popGroup_btnCancel.setOnClickListener(v -> {
             groupDialog.hide();
         });
-        pop_btnCreateGroup.setOnClickListener(v -> {
-            CreateGroup(pop_inputGroupName.getText().toString());
+        popGroup_btnCreateGroup.setOnClickListener(v -> {
+            CreateGroup(popGroup_inputGroupName.getText().toString());
             groupDialog.hide();
         });
         dialogBuilder.setView(groupPopView);
@@ -143,4 +259,6 @@ public class FolderFragment extends AppCompatActivity {
         Toast.makeText(FolderFragment.this,text,Toast.LENGTH_SHORT).show();
 
     }
+
+
 }
