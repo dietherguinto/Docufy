@@ -5,6 +5,7 @@ public class File {
     String fileName;
     String uploadUser;
 
+    public File(){}
     public File(String fileName, String uploadUser) {
         this.fileName = fileName;
         this.uploadUser = uploadUser;

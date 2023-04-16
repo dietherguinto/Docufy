@@ -76,7 +76,7 @@ public class MainDashboard extends AppCompatActivity {
 
         btnAddGroup = this.findViewById(R.id.btnAdd);
 
-        recyclerView = this.findViewById(R.id.layoutFolderRecycler);
+        recyclerView = this.findViewById(R.id.layoutRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
 
         groupList = new ArrayList<>();

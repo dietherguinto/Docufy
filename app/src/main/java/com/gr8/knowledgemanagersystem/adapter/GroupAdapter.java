@@ -29,7 +29,7 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.MyViewHolder
     @NonNull
     @Override
     public MyViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View v = LayoutInflater.from(context).inflate(R.layout.groupitem,parent,false);
+        View v = LayoutInflater.from(context).inflate(R.layout.item_group,parent,false);
         return new MyViewHolder(v);
     }
 

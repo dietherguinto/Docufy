@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.documentfile.provider.DocumentFile;
+import androidx.recyclerview.widget.ConcatAdapter;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -30,7 +31,8 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
-import com.gr8.knowledgemanagersystem.adapter.GroupAdapter;
+import com.gr8.knowledgemanagersystem.adapter.FileAdapter;
+import com.gr8.knowledgemanagersystem.adapter.FolderAdapter;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 import com.gr8.knowledgemanagersystem.object.File;
@@ -53,9 +55,13 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
     TextView txtFolderName;
     Button btnOpenFolder;
     //
-    // Recyclerview Variables
-    RecyclerView recyclerView;
-    GroupAdapter groupAdapter;
+    //Recyclerview File Variables
+    FileAdapter fileAdapter;
+    ArrayList<File> fileList;
+    //
+    // Recyclerview Group Variables
+    RecyclerView recyclerViewLayout;
+    FolderAdapter folderAdapter;
     ArrayList<Group> groupList;
     //
     //File Upload Variables
@@ -80,12 +86,16 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
         txtFolderName = this.findViewById(R.id.txtFolderName);
         btnOpenFolder = this.findViewById(R.id.btnOptions);
 
-        recyclerView = this.findViewById(R.id.layoutFolderRecycler);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerViewLayout = this.findViewById(R.id.layoutRecyclerView);
+        recyclerViewLayout.setLayoutManager(new LinearLayoutManager(this));
 
+        //RecyclerFile
+        fileList = new ArrayList<>();
+        fileAdapter = new FileAdapter(fileList,this,getRecyclerFileMethods());
+        //RecyclerGroup
         groupList = new ArrayList<>();
-        groupAdapter = new GroupAdapter(this,groupList, getRecyclerViewMethod());
-        recyclerView.setAdapter(groupAdapter);
+        //groupAdapter = new GroupAdapter(this,groupList, getRecyclerViewGroup());
+        folderAdapter = new FolderAdapter(this,groupList,getRecyclerViewGroup());
 
         mAuth = FirebaseAuth.getInstance();
         daoGroups = DAOGroups.getInstance();
@@ -97,15 +107,47 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
             txtFolderName.setText(folderName);
         }
 
-        LoadAllGroup();
+        LoadAllFile();
+        LoadAllFolder();
+
+        ConcatAdapter concatAdapter = new ConcatAdapter(folderAdapter,fileAdapter);
+        recyclerViewLayout.setAdapter(concatAdapter);
 
         btnOpenFolder.setOnClickListener(v->{
             showMenu(v);
         });
 
     }
-    //Recyclerview Methods
-    void LoadAllGroup(){
+    //Recyclerview File Methods
+    void LoadAllFile(){
+        currentGroup.getGroupDbPath().child("files").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                fileList.clear();
+                for(DataSnapshot childSnapshot:snapshot.getChildren()){
+                    File file = childSnapshot.getValue(File.class);
+                    fileList.add(file);
+                }
+                fileAdapter.notifyDataSetChanged();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+    }
+    FileAdapter.RecyclerViewMethods getRecyclerFileMethods(){
+        return new FileAdapter.RecyclerViewMethods() {
+            @Override
+            public void OnClick(View v, int position) {
+
+            }
+        };
+    }
+    //
+    //Recyclerview Group Methods
+    void LoadAllFolder(){
         currentGroup.getGroupDbPath().child("children").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -116,7 +158,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
                         groupList.add(group);
                     //}
                 }
-                groupAdapter.notifyDataSetChanged();
+                folderAdapter.notifyDataSetChanged();
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
@@ -125,7 +167,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
         });
 
     }
-    GroupAdapter.RecyclerViewMethods getRecyclerViewMethod(){
+    FolderAdapter.RecyclerViewMethods getRecyclerViewGroup(){
         return (v, position) -> {
             Intent intent = new Intent(getApplicationContext(),FolderFragment.class);
             intent.putExtra("group", (Serializable) groupList.get(position));
@@ -206,6 +248,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
 
                     File file = new File(fileName,mAuth.getCurrentUser().getEmail());
                     daoFile.uploadFileDB(file,currentGroup).addOnCompleteListener(task1 -> {
+                        LoadAllFile();
                         CreateToast("Upload Success");
                     });
                 }).addOnFailureListener(exception -> {
@@ -249,7 +292,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
         Group group = new Group(groupName,currentGroup);
         daoGroups.createDB(group,currentGroup).addOnCompleteListener(task -> {
             CreateToast("Group created!");
-            LoadAllGroup();
+            LoadAllFolder();
         }).addOnFailureListener(e -> {
             CreateToast(e.getMessage());
         });
