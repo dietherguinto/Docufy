@@ -1,14 +1,28 @@
 package com.gr8.knowledgemanagersystem.object;
 
-public class File {
+import java.io.Serializable;
+
+public class File implements Serializable {
 
     String fileName;
     String uploadUser;
 
+    String parentGroupDBPath;
+    String parentGroupStoragePath;
+    //Group parentGroup;
+
+
     public File(){}
-    public File(String fileName, String uploadUser) {
+    public File(String fileName, String uploadUser, Group parentGroup) {
         this.fileName = fileName;
         this.uploadUser = uploadUser;
+       // this.parentGroup=parentGroup;
+    }
+    public File(String fileName, String uploadUser,String parentGroupDBPath,String parentGroupStoragePath) {
+        this.fileName = fileName;
+        this.uploadUser = uploadUser;
+        this.parentGroupDBPath = parentGroupDBPath;
+        this.parentGroupStoragePath = parentGroupStoragePath;
     }
 
     public String getFileName() {
@@ -23,7 +37,11 @@ public class File {
         return uploadUser;
     }
 
-    public void setUploadUser(String uploadUser) {
-        this.uploadUser = uploadUser;
+    public String getParentGroupDBPath(){return parentGroupDBPath;}
+    public String getParentGroupStoragePath(){return parentGroupStoragePath;}
+
+/*    public void setParentGroup(Group parentGroup){
+        this.parentGroup = parentGroup;
     }
+    public Group getParentGroup(){return parentGroup;}*/
 }

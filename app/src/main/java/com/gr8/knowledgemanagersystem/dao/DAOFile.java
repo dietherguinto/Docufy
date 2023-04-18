@@ -3,6 +3,8 @@ package com.gr8.knowledgemanagersystem.dao;
 import android.net.Uri;
 
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
@@ -10,7 +12,6 @@ import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 
 public class DAOFile {
-
 
     StorageReference storageGroup;
     private static DAOFile instance =null;
@@ -29,6 +30,25 @@ public class DAOFile {
     }
     public Task<Void> uploadFileDB(File file, Group group){
         return group.getGroupDbPath().child("files").child(file.getFileName()).setValue(file);
+    }
+    public Task<Void> deleteFileDB(File file){
+        return getParentDBReference(file).child("files").child(file.getFileName()).removeValue();
+    }
+    public Task<Void> deleteFileStorage(File file){
+        return getParentStorageReference(file).child("files").child(file.getFileName()).delete();
+    }
+
+    DatabaseReference getParentDBReference(File file){
+        return FirebaseDatabase.getInstance().getReferenceFromUrl(file.getParentGroupDBPath());
+    }
+    StorageReference getParentStorageReference(File file){
+        return FirebaseStorage.getInstance().getReferenceFromUrl(file.getParentGroupStoragePath());
+    }
+    public DatabaseReference getFileDBPath(Group group){
+        return group.getGroupDbPath().child("files");
+    }
+    public StorageReference getFileStoragePath(Group group){
+        return group.getGroupStoragePath().child("files");
     }
     public StorageReference getStorageGroup(){return storageGroup;}
 }

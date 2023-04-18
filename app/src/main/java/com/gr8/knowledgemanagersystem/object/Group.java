@@ -22,6 +22,12 @@ public class Group implements Serializable{
         this.groupName = groupName;
         this.parentGroup = parentGroup;
     }
+    public String getGroupDbPathString(){
+        return getGroupDbPath().toString();
+    }
+    public String getGroupStoragePathString(){
+        return getGroupStoragePath().toString();
+    }
     public DatabaseReference getGroupDbPath(){
         if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(groupName);
         return parentGroup.getGroupDbPath(true).child(groupName);
@@ -34,7 +40,7 @@ public class Group implements Serializable{
         if(parentGroup==null)return DAOFile.getInstance().getStorageGroup().child(groupName);
         return parentGroup.getGroupStoragePath(true).child(groupName);
     }
-    public StorageReference getGroupStoragePath(boolean recursive){
+    private StorageReference getGroupStoragePath(boolean recursive){
         if(parentGroup==null)return DAOFile.getInstance().getStorageGroup().child(groupName).child("children");
         return parentGroup.getGroupStoragePath(true).child(groupName).child("children");
     }

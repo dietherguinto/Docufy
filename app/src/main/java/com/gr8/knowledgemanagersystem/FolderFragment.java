@@ -52,7 +52,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
     //Class properties
     Group currentGroup;
     String folderName;
-    TextView txtFolderName;
+    TextView txtFolderName,txtEmpty;
     Button btnOpenFolder;
     //
     //Recyclerview File Variables
@@ -85,6 +85,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
 
         txtFolderName = this.findViewById(R.id.txtFolderName);
         btnOpenFolder = this.findViewById(R.id.btnOptions);
+        txtEmpty = this.findViewById(R.id.txtEmpty);
 
         recyclerViewLayout = this.findViewById(R.id.layoutRecyclerView);
         recyclerViewLayout.setLayoutManager(new LinearLayoutManager(this));
@@ -109,6 +110,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
 
         LoadAllFile();
         LoadAllFolder();
+        CheckFolderEmpty();
 
         ConcatAdapter concatAdapter = new ConcatAdapter(folderAdapter,fileAdapter);
         recyclerViewLayout.setAdapter(concatAdapter);
@@ -141,7 +143,9 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
         return new FileAdapter.RecyclerViewMethods() {
             @Override
             public void OnClick(View v, int position) {
-
+                Intent intent = new Intent(getApplicationContext(),FileFragment.class);
+                intent.putExtra("file",(Serializable) fileList.get(position));
+                startActivity(intent);
             }
         };
     }
@@ -246,7 +250,8 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
         daoFile.uploadFileStorage(fileUri,getFileExtension(fileUri),fileName,currentGroup)
                 .addOnCompleteListener(task -> {
 
-                    File file = new File(fileName,mAuth.getCurrentUser().getEmail());
+                    File file = new File(fileName,mAuth.getCurrentUser().getEmail(),
+                            currentGroup.getGroupDbPathString(),currentGroup.getGroupStoragePathString());
                     daoFile.uploadFileDB(file,currentGroup).addOnCompleteListener(task1 -> {
                         LoadAllFile();
                         CreateToast("Upload Success");
@@ -302,6 +307,11 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
         Toast.makeText(FolderFragment.this,text,Toast.LENGTH_SHORT).show();
 
     }
-
+    void CheckFolderEmpty(){
+        if(!groupList.isEmpty()|!fileList.isEmpty()){
+            txtEmpty.setVisibility(View.INVISIBLE);
+        }
+        else txtEmpty.setVisibility(View.VISIBLE);
+    }
 
 }
