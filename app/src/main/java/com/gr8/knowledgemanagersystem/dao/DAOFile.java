@@ -35,7 +35,7 @@ public class DAOFile {
         return getParentDBReference(file).child("files").child(file.getFileName()).removeValue();
     }
     public Task<Void> deleteFileStorage(File file){
-        return getParentStorageReference(file).child("files").child(file.getFileName()).delete();
+        return getParentStorageReference(file).child("files").child(file.getFileFullName()).delete();
     }
 
     DatabaseReference getParentDBReference(File file){

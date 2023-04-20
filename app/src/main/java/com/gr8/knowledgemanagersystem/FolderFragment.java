@@ -5,6 +5,7 @@ import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.documentfile.provider.DocumentFile;
 import androidx.recyclerview.widget.ConcatAdapter;
@@ -37,12 +38,14 @@ import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
+import com.gr8.knowledgemanagersystem.tools.ActivityInterface;
+import com.gr8.knowledgemanagersystem.tools.ActivityInterfaceImplement;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMenuItemClickListener {
+public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMenuItemClickListener, Serializable{
 
     //Singletons
     DAOGroups daoGroups;
@@ -76,6 +79,15 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
     EditText popGroup_inputGroupName;
     Button popGroup_btnCreateGroup, popGroup_btnCancel;
     //
+    //ActivityResultLauncher
+    private final ActivityResultLauncher<Intent> fileFragmentLauncher =
+            registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        if (result.getResultCode() == RESULT_OK) {
+                            CheckContents();
+                        }
+                    });
+    //
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -108,9 +120,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
             txtFolderName.setText(folderName);
         }
 
-        LoadAllFile();
-        LoadAllFolder();
-        CheckFolderEmpty();
+        CheckContents();
 
         ConcatAdapter concatAdapter = new ConcatAdapter(folderAdapter,fileAdapter);
         recyclerViewLayout.setAdapter(concatAdapter);
@@ -119,6 +129,13 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
             showMenu(v);
         });
 
+    }
+
+
+    public void CheckContents(){
+        LoadAllFile();
+        LoadAllFolder();
+        CheckFolderEmpty();
     }
     //Recyclerview File Methods
     void LoadAllFile(){
@@ -145,7 +162,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
             public void OnClick(View v, int position) {
                 Intent intent = new Intent(getApplicationContext(),FileFragment.class);
                 intent.putExtra("file",(Serializable) fileList.get(position));
-                startActivity(intent);
+                fileFragmentLauncher.launch(intent);
             }
         };
     }
@@ -247,10 +264,11 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
                    }
                });
     void UploadFile(Uri fileUri, String fileName){
-        daoFile.uploadFileStorage(fileUri,getFileExtension(fileUri),fileName,currentGroup)
+        String fileExtension = getFileExtension(fileUri);
+        daoFile.uploadFileStorage(fileUri,fileExtension,fileName,currentGroup)
                 .addOnCompleteListener(task -> {
 
-                    File file = new File(fileName,mAuth.getCurrentUser().getEmail(),
+                    File file = new File(fileName,fileExtension,mAuth.getCurrentUser().getEmail(),
                             currentGroup.getGroupDbPathString(),currentGroup.getGroupStoragePathString());
                     daoFile.uploadFileDB(file,currentGroup).addOnCompleteListener(task1 -> {
                         LoadAllFile();

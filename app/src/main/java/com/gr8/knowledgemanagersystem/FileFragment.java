@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -15,7 +16,8 @@ import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.Task;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.object.File;
-import com.gr8.knowledgemanagersystem.object.Group;
+import com.gr8.knowledgemanagersystem.tools.ActivityInterface;
+import com.gr8.knowledgemanagersystem.tools.ActivityInterfaceImplement;
 
 public class FileFragment extends AppCompatActivity {
 
@@ -25,7 +27,7 @@ public class FileFragment extends AppCompatActivity {
     Button btnDeleteFile;
 
     File currentFile;
-
+    FolderFragment parentFolderFragment;
     //Dialog
     AlertDialog.Builder dialogBuilder;
 
@@ -46,6 +48,7 @@ public class FileFragment extends AppCompatActivity {
         btnDeleteFile = findViewById(R.id.btnDeleteFile);
 
         currentFile = (File)getIntent().getSerializableExtra("file");
+        parentFolderFragment = (FolderFragment) getIntent().getSerializableExtra("folderFragment");
         if (currentFile!= null) {
             txtFileName.setText(currentFile.getFileName());
             txtOwnerName.setText(currentFile.getUploadUser());
@@ -59,6 +62,9 @@ public class FileFragment extends AppCompatActivity {
         popDelete_btnConfirmDelete = filePopView.findViewById(R.id.btnConfirm);
         popDelete_btnCancelDelete = filePopView.findViewById(R.id.btnCancel);
 
+        dialogBuilder.setView(filePopView);
+        dialogDelete = dialogBuilder.create();
+        dialogDelete.show();
         popDelete_btnCancelDelete.setOnClickListener(v -> {
             dialogDelete.hide();
         });
@@ -66,9 +72,6 @@ public class FileFragment extends AppCompatActivity {
             DeleteFile();
             dialogDelete.hide();
         });
-        dialogBuilder.setView(filePopView);
-        dialogDelete = dialogBuilder.create();
-        dialogDelete.show();
     }
 
     void DeleteFile(){
@@ -80,6 +83,10 @@ public class FileFragment extends AppCompatActivity {
                             @Override
                             public void onComplete(@NonNull Task<Void> task) {
                                 CreateToast("File is Deleted");
+                                Intent intent = new Intent();
+                                setResult(RESULT_OK,intent);
+                                dialogDelete.dismiss();
+                                finish();
                             }
                         }).addOnFailureListener(new OnFailureListener() {
                             @Override

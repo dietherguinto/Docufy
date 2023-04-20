@@ -5,6 +5,7 @@ import java.io.Serializable;
 public class File implements Serializable {
 
     String fileName;
+    String fileExtension;
     String uploadUser;
 
     String parentGroupDBPath;
@@ -13,21 +14,22 @@ public class File implements Serializable {
 
 
     public File(){}
-    public File(String fileName, String uploadUser, Group parentGroup) {
+
+    public File(String fileName, String fileExtension, String uploadUser,String parentGroupDBPath,String parentGroupStoragePath) {
         this.fileName = fileName;
-        this.uploadUser = uploadUser;
-       // this.parentGroup=parentGroup;
-    }
-    public File(String fileName, String uploadUser,String parentGroupDBPath,String parentGroupStoragePath) {
-        this.fileName = fileName;
+        this.fileExtension = fileExtension;
         this.uploadUser = uploadUser;
         this.parentGroupDBPath = parentGroupDBPath;
         this.parentGroupStoragePath = parentGroupStoragePath;
+    }
+    public String getFileFullName(){
+        return fileName+"."+fileExtension;
     }
 
     public String getFileName() {
         return fileName;
     }
+    public String getFileExtension(){return fileExtension;}
 
     public void setFileName(String fileName) {
         this.fileName = fileName;
