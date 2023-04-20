@@ -16,6 +16,7 @@ import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.Task;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.object.File;
+import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 
 public class FileFragment extends AppCompatActivity {
 
@@ -73,31 +74,19 @@ public class FileFragment extends AppCompatActivity {
     }
 
     void DeleteFile(){
-        daoFile.deleteFileStorage(currentFile).addOnCompleteListener(
-                new OnCompleteListener<Void>() {
-                    @Override
-                    public void onComplete(@NonNull Task<Void> task) {
-                        daoFile.deleteFileDB(currentFile).addOnCompleteListener(new OnCompleteListener<Void>() {
-                            @Override
-                            public void onComplete(@NonNull Task<Void> task) {
-                                CreateToast("File is Deleted");
-                                Intent intent = new Intent();
-                                setResult(RESULT_OK,intent);
-                                dialogDelete.dismiss();
-                                finish();
-                            }
-                        }).addOnFailureListener(new OnFailureListener() {
-                            @Override
-                            public void onFailure(@NonNull Exception e) {
-                                CreateToast("Something wrong happen");
-                            }
-                        });
-                    }
-                }
-        ).addOnFailureListener(new OnFailureListener() {
+        daoFile.DeleteFile(currentFile, new OnCallBacks() {
             @Override
-            public void onFailure(@NonNull Exception e) {
-                CreateToast("File can't be deleted");
+            public void OnSuccess() {
+                CreateToast("File is Deleted");
+                Intent intent = new Intent();
+                setResult(RESULT_OK,intent);
+                dialogDelete.dismiss();
+                finish();
+            }
+
+            @Override
+            public void OnFailure() {
+                CreateToast("Something wrong happen");
             }
         });
     }

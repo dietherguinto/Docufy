@@ -41,6 +41,7 @@ import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
+import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -299,6 +300,7 @@ public class FolderFragment extends AppCompatActivity{
                         ChooseFile();
                         return true;
                     default:
+                        popup.dismiss();
                         return false;
                 }
             }
@@ -426,15 +428,18 @@ public class FolderFragment extends AppCompatActivity{
     }
     void DeleteGroup(int position){
         Group group = groupList.get(position);
-        daoGroups.deleteGroupStorage(group).addOnCompleteListener(new OnCompleteListener<Void>() {
+        daoGroups.DeleteGroup(group, new OnCallBacks() {
             @Override
-            public void onComplete(@NonNull Task<Void> task) {
-                daoGroups.deleteGroupDb(group).addOnCompleteListener(task1 -> {
-                    CreateToast("Group Deleted");
-                    CheckContents();
-                });
+            public void OnSuccess() {
+                CreateToast("Successfully Deleted");
+                CheckContents();
             }
-        }).addOnFailureListener(e -> CreateToast("Something went wrong"));
+
+            @Override
+            public void OnFailure() {
+                CreateToast("Something went wrong");
+            }
+        });
     }
     //
     void CreateToast(String text){

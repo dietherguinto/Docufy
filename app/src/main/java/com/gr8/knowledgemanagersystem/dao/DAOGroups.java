@@ -1,7 +1,12 @@
 package com.gr8.knowledgemanagersystem.dao;
 
 import android.net.Uri;
+import android.telephony.mbms.GroupCallCallback;
 
+import androidx.annotation.NonNull;
+
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.DatabaseReference;
@@ -12,6 +17,9 @@ import com.google.firebase.storage.StorageMetadata;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
 import com.gr8.knowledgemanagersystem.object.Group;
+import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
+
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class DAOGroups {
 
@@ -45,30 +53,60 @@ public class DAOGroups {
     public Task<Void> deleteGroupStorage(Group group){
         return group.getGroupStoragePath().delete();
     }
-/*    public Task<Void> checkGroupStorageExist(Group group){
-        StorageReference groupStorage = group.getGroupStoragePath();
-        groupStorage.getMetadata().addOnSuccessListener(new OnSuccessListener<StorageMetadata>() {
-            @Override
-            public void onSuccess(StorageMetadata storageMetadata) {
-                deleteStorageContents(groupStorage);
-                return groupStorage.delete();
-            }
-        });
-    }*/
-    void deleteStorageContents(StorageReference storageReference){
+    void deleteStorageContents(StorageReference storageReference, OnCallBacks callBacks){
         storageReference.listAll().addOnSuccessListener(new OnSuccessListener<ListResult>() {
             @Override
             public void onSuccess(ListResult listResult) {
-                for (StorageReference item : listResult.getItems())
-                    item.delete();
-                for(StorageReference prefix:listResult.getPrefixes())
-                    deleteStorageContents(prefix);
+                if(listResult.getItems().isEmpty()&&listResult.getPrefixes().isEmpty()){
+                    callBacks.OnSuccess();
+                }
+                else {
+                    AtomicInteger count = new AtomicInteger(listResult.getItems().size()
+                            + listResult.getPrefixes().size());
+                    for (StorageReference item : listResult.getItems())
+                        item.delete().addOnSuccessListener(unused -> {
+                            if (count.decrementAndGet() == 0) {
+                                callBacks.OnSuccess();
+                            }
+                        });
+                    for (StorageReference prefix : listResult.getPrefixes())
+                        deleteStorageContents(prefix, new OnCallBacks() {
+                            @Override
+                            public void OnSuccess() {
+                                if(count.decrementAndGet()==0)
+                                    callBacks.OnSuccess();
+                            }
+
+                            @Override
+                            public void OnFailure() {
+                                callBacks.OnSuccess();
+                            }
+                        });
+                }
             }
-        });
+        }).addOnFailureListener(e -> callBacks.OnFailure());
     }
     public Task<Void> deleteGroupDb(Group group){
         return group.getGroupDbPath().removeValue();
     }
+    public void DeleteGroup(Group group, OnCallBacks callBacks){
+            StorageReference groupStorage = group.getGroupStoragePath();
+            deleteStorageContents(groupStorage, new OnCallBacks() {
+                @Override
+                public void OnSuccess() {
+                    deleteGroupDb(group).addOnSuccessListener(unused1 -> {
+                        callBacks.OnSuccess();
+                    }).addOnFailureListener(e -> {
+                        callBacks.OnFailure();
+                    });
+                }
+                @Override
+                public void OnFailure() {
+                }
+            });
+    }
+
+
     public DatabaseReference getDbGroup(){return dbGroup;}
     public UploadTask uploadFile(Uri fileUri, String fileExtension,String name){
        return storageGroup.child(name+"."+fileExtension).putFile(fileUri);
