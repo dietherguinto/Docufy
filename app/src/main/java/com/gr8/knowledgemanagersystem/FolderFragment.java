@@ -27,6 +27,9 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -42,7 +45,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMenuItemClickListener{
+public class FolderFragment extends AppCompatActivity{
 
     //Singletons
     DAOGroups daoGroups;
@@ -76,6 +79,11 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
     EditText popGroup_inputGroupName;
     Button popGroup_btnCreateGroup, popGroup_btnCancel;
     //
+    //Delete Dialog
+    AlertDialog dialogDelete;
+    Button popDelete_btnConfirmDelete;
+    Button popDelete_btnCancelDelete;
+    //
     //ActivityResultLauncher
     private final ActivityResultLauncher<Intent> fileFragmentLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
@@ -84,6 +92,19 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
                             CheckContents();
                         }
                     });
+    ActivityResultLauncher<Intent> uploadActivityLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            new ActivityResultCallback<ActivityResult>() {
+                @Override
+                public void onActivityResult(ActivityResult result) {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+
+                        Intent data = result.getData();
+                        Uri fileUri = data.getData();
+                        CreateFileDialog(fileUri);
+                    }
+                }
+            });
     //
 
     @Override
@@ -160,6 +181,10 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
                 intent.putExtra("file",(Serializable) fileList.get(position));
                 fileFragmentLauncher.launch(intent);
             }
+            @Override
+            public void OnHold(View v, int position){
+                showFolderHold(v,position);
+            }
         };
     }
     //
@@ -180,7 +205,6 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
 
             }
         });
-
     }
     FolderAdapter.RecyclerViewMethods getRecyclerViewGroup(){
         return (v, position) -> {
@@ -189,27 +213,91 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
             startActivity(intent);
         };
     }
+    void showFolderHold(View view, int position){
+        PopupMenu popup = new PopupMenu(this,view);
+        popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                switch (item.getItemId()){
+                    case R.id.popupFileMove:
+
+                        return true;
+                    case R.id.popupFileDelete:
+                        CreateDeleteDialog(fileDelete(),position);
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        });
+        popup.inflate(R.menu.popup_file);
+        popup.show();
+    }
+    DeleteInterface fileDelete(){
+        return new DeleteInterface() {
+            @Override
+            public void DeleteValue(int position) {
+                DeleteFile(position);
+            }
+        };
+    }
+    void DeleteFile(int position){
+        File file = fileList.get(position);
+        daoFile.deleteFileStorage(file).addOnCompleteListener(
+                task -> {
+                        daoFile.deleteFileDB(file).addOnCompleteListener(task1 -> {
+                            CreateToast("File Deleted");
+                            CheckContents();
+                        });
+                }
+        ).addOnFailureListener(e -> {
+            CreateToast("Something went wrong");
+        });
+    }
+    //
+    //Delete Properties
+    void CreateDeleteDialog(DeleteInterface deleteInterface, int position){
+        dialogBuilder = new AlertDialog.Builder(this);
+        final View filePopView = getLayoutInflater().inflate(R.layout.dialog_delete_confirmation,null);
+
+        popDelete_btnConfirmDelete = filePopView.findViewById(R.id.btnConfirm);
+        popDelete_btnCancelDelete = filePopView.findViewById(R.id.btnCancel);
+
+        dialogBuilder.setView(filePopView);
+        dialogDelete = dialogBuilder.create();
+        dialogDelete.show();
+        popDelete_btnCancelDelete.setOnClickListener(v -> {
+            dialogDelete.hide();
+        });
+        popDelete_btnConfirmDelete.setOnClickListener(v -> {
+            deleteInterface.DeleteValue(position);
+            dialogDelete.hide();
+        });
+    }
+    interface DeleteInterface{
+        void DeleteValue(int position);
+    }
     //
     //Pop Up Menu
     void showMenu(View view){
         PopupMenu popup = new PopupMenu(this,view);
-        popup.setOnMenuItemClickListener(this);
+        popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                switch (item.getItemId()){
+                    case R.id.popupCreate:
+                        CreateGroupDialog();
+                        return true;
+                    case R.id.popupUpload:
+                        ChooseFile();
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        });
         popup.inflate(R.menu.popup_menu);
         popup.show();
-    }
-
-    @Override
-    public boolean onMenuItemClick(MenuItem item) {
-        switch (item.getItemId()){
-            case R.id.popupCreate:
-                CreateGroupDialog();
-                return true;
-            case R.id.popupUpload:
-                ChooseFile();
-                return true;
-            default:
-                return false;
-        }
     }
 
     //
@@ -243,20 +331,7 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
         uploadActivityLauncher.launch(uploadIntent);
     }
 
-    ActivityResultLauncher<Intent> uploadActivityLauncher = registerForActivityResult(
-               new ActivityResultContracts.StartActivityForResult(),
-               new ActivityResultCallback<ActivityResult>() {
-                   @Override
-                   public void onActivityResult(ActivityResult result) {
-                       if (result.getResultCode() == Activity.RESULT_OK) {
 
-                           Intent data = result.getData();
-                           Uri fileUri = data.getData();
-                           CreateFileDialog(fileUri);
-
-                       }
-                   }
-               });
     void UploadFile(Uri fileUri, String fileName){
         String fileExtension = getFileExtension(fileUri);
         daoFile.uploadFileStorage(fileUri,fileExtension,fileName,currentGroup)

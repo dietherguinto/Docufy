@@ -41,6 +41,10 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.MyViewHolder> 
         File file = fileList.get(position);
         holder.txtFile.setText(file.getFileName());
         holder.layoutFile.setOnClickListener((v)->recyclerViewMethods.OnClick(v,position));
+        holder.layoutFile.setOnLongClickListener(v -> {
+            recyclerViewMethods.OnHold(v,position);
+            return true;
+        });
     }
 
     @Override
@@ -50,6 +54,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.MyViewHolder> 
 
     public interface RecyclerViewMethods {
         public void OnClick(View v, int position);
+        public void OnHold(View v, int position);
     }
     public static class MyViewHolder extends RecyclerView.ViewHolder{
 

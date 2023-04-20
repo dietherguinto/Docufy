@@ -2,6 +2,9 @@ package com.gr8.knowledgemanagersystem.dao;
 
 import android.net.Uri;
 
+import androidx.annotation.NonNull;
+
+import com.google.android.gms.tasks.OnCompleteListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -37,7 +40,6 @@ public class DAOFile {
     public Task<Void> deleteFileStorage(File file){
         return getParentStorageReference(file).child("files").child(file.getFileFullName()).delete();
     }
-
     DatabaseReference getParentDBReference(File file){
         return FirebaseDatabase.getInstance().getReferenceFromUrl(file.getParentGroupDBPath());
     }
