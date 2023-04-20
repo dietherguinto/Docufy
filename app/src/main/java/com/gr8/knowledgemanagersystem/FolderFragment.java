@@ -259,10 +259,7 @@ public class FolderFragment extends AppCompatActivity{
                             CheckContents();
                         });
                 }
-        ).addOnFailureListener(e -> {
-            if(e instanceof StorageException && ((StorageException) e).getErrorCode() != StorageException.ERROR_OBJECT_NOT_FOUND)
-            CreateToast("Something went wrong");
-        });
+        );
     }
     //
     //Delete Properties
