@@ -14,6 +14,7 @@ public class Group implements Serializable{
     Group parentGroup;
     String groupName;
 
+
     public Group(){}
     public Group(String groupName) {
         this.groupName = groupName;

@@ -42,10 +42,15 @@ public class FolderAdapter extends RecyclerView.Adapter<FolderAdapter.MyViewHold
         holder.txtFolderName.setText(name);
         holder.folderName = name;
         holder.layoutFolder.setOnClickListener((view) -> viewMethods.OnClick(view, position));
+        holder.layoutFolder.setOnLongClickListener( v ->  {
+                viewMethods.OnHold(v,position);
+                return true;
+        });
     }
 
     public interface RecyclerViewMethods {
         public void OnClick(View v, int position);
+        void OnHold(View v, int position);
     }
 
     @Override

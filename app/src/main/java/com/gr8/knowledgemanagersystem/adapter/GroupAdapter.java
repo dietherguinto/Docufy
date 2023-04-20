@@ -40,10 +40,15 @@ public class GroupAdapter extends RecyclerView.Adapter<GroupAdapter.MyViewHolder
         holder.btnTeam.setText(name);
         holder.folderName = name;
         holder.btnTeam.setOnClickListener((view)-> viewMethods.OnClick(view,position));
+/*        holder.btnTeam.setOnLongClickListener(v -> {
+            viewMethods.OnHold(v,position);
+            return true;
+        });*/
     }
 
     public interface RecyclerViewMethods {
         public void OnClick(View v, int position);
+        //void OnHold(View v, int position);
     }
     @Override
     public int getItemCount() {

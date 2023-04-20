@@ -34,6 +34,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
+import com.google.firebase.storage.StorageException;
 import com.gr8.knowledgemanagersystem.adapter.FileAdapter;
 import com.gr8.knowledgemanagersystem.adapter.FolderAdapter;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
@@ -183,7 +184,7 @@ public class FolderFragment extends AppCompatActivity{
             }
             @Override
             public void OnHold(View v, int position){
-                showFolderHold(v,position);
+                showFileHold(v,position);
             }
         };
     }
@@ -207,13 +208,21 @@ public class FolderFragment extends AppCompatActivity{
         });
     }
     FolderAdapter.RecyclerViewMethods getRecyclerViewGroup(){
-        return (v, position) -> {
-            Intent intent = new Intent(getApplicationContext(),FolderFragment.class);
-            intent.putExtra("group", (Serializable) groupList.get(position));
-            startActivity(intent);
+        return new FolderAdapter.RecyclerViewMethods() {
+            @Override
+            public void OnClick(View v, int position) {
+                Intent intent = new Intent(getApplicationContext(),FolderFragment.class);
+                intent.putExtra("group", (Serializable) groupList.get(position));
+                startActivity(intent);
+            }
+
+            @Override
+            public void OnHold(View v, int position) {
+                showFolderHold(v, position);
+            }
         };
     }
-    void showFolderHold(View view, int position){
+    void showFileHold(View view, int position){
         PopupMenu popup = new PopupMenu(this,view);
         popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override
@@ -251,6 +260,7 @@ public class FolderFragment extends AppCompatActivity{
                         });
                 }
         ).addOnFailureListener(e -> {
+            if(e instanceof StorageException && ((StorageException) e).getErrorCode() != StorageException.ERROR_OBJECT_NOT_FOUND)
             CreateToast("Something went wrong");
         });
     }
@@ -388,6 +398,46 @@ public class FolderFragment extends AppCompatActivity{
         }).addOnFailureListener(e -> {
             CreateToast(e.getMessage());
         });
+    }
+    void showFolderHold(View view, int position){
+        PopupMenu popup = new PopupMenu(this,view);
+        popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+            @Override
+            public boolean onMenuItemClick(MenuItem item) {
+                switch (item.getItemId()){
+                    case R.id.popupFileMove:
+
+                        return true;
+                    case R.id.popupFileDelete:
+                        CreateDeleteDialog(groupDelete(),position);
+                        return true;
+                    default:
+                        return false;
+                }
+            }
+        });
+        popup.inflate(R.menu.popup_file);
+        popup.show();
+    }
+    DeleteInterface groupDelete(){
+        return new DeleteInterface() {
+            @Override
+            public void DeleteValue(int position) {
+                DeleteGroup(position);
+            }
+        };
+    }
+    void DeleteGroup(int position){
+        Group group = groupList.get(position);
+        daoGroups.deleteGroupStorage(group).addOnCompleteListener(new OnCompleteListener<Void>() {
+            @Override
+            public void onComplete(@NonNull Task<Void> task) {
+                daoGroups.deleteGroupDb(group).addOnCompleteListener(task1 -> {
+                    CreateToast("Group Deleted");
+                    CheckContents();
+                });
+            }
+        }).addOnFailureListener(e -> CreateToast("Something went wrong"));
     }
     //
     void CreateToast(String text){
