@@ -16,8 +16,6 @@ import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.Task;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.object.File;
-import com.gr8.knowledgemanagersystem.tools.ActivityInterface;
-import com.gr8.knowledgemanagersystem.tools.ActivityInterfaceImplement;
 
 public class FileFragment extends AppCompatActivity {
 

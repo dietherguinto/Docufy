@@ -5,7 +5,6 @@ import androidx.activity.result.ActivityResultCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.documentfile.provider.DocumentFile;
 import androidx.recyclerview.widget.ConcatAdapter;
@@ -38,14 +37,12 @@ import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
-import com.gr8.knowledgemanagersystem.tools.ActivityInterface;
-import com.gr8.knowledgemanagersystem.tools.ActivityInterfaceImplement;
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.HashMap;
 
-public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMenuItemClickListener, Serializable{
+public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMenuItemClickListener{
 
     //Singletons
     DAOGroups daoGroups;
@@ -107,7 +104,6 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
         fileAdapter = new FileAdapter(fileList,this,getRecyclerFileMethods());
         //RecyclerGroup
         groupList = new ArrayList<>();
-        //groupAdapter = new GroupAdapter(this,groupList, getRecyclerViewGroup());
         folderAdapter = new FolderAdapter(this,groupList,getRecyclerViewGroup());
 
         mAuth = FirebaseAuth.getInstance();
@@ -174,10 +170,8 @@ public class FolderFragment extends AppCompatActivity implements PopupMenu.OnMen
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 groupList.clear();
                 for(DataSnapshot childSnapShot : snapshot.getChildren()){
-                    //if(childSnapShot.getValue() instanceof HashMap){
-                        Group group = Group.fromMap((HashMap<String, Object>)childSnapShot.getValue());
-                        groupList.add(group);
-                    //}
+                    Group group = Group.fromMap((HashMap<String, Object>)childSnapShot.getValue());
+                    groupList.add(group);
                 }
                 folderAdapter.notifyDataSetChanged();
             }
