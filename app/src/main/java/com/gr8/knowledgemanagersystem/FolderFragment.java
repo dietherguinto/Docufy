@@ -27,14 +27,10 @@ import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.ValueEventListener;
-import com.google.firebase.storage.StorageException;
 import com.gr8.knowledgemanagersystem.adapter.FileAdapter;
 import com.gr8.knowledgemanagersystem.adapter.FolderAdapter;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
@@ -58,7 +54,7 @@ public class FolderFragment extends AppCompatActivity{
     Group currentGroup;
     String folderName;
     TextView txtFolderName,txtEmpty;
-    Button btnOpenFolder;
+    Button btnOpenFolder,btnSearch;
     //
     //Recyclerview File Variables
     FileAdapter fileAdapter;
@@ -117,6 +113,7 @@ public class FolderFragment extends AppCompatActivity{
 
         txtFolderName = this.findViewById(R.id.txtFolderName);
         btnOpenFolder = this.findViewById(R.id.btnOptions);
+        btnSearch = this.findViewById(R.id.btnSearch);
         txtEmpty = this.findViewById(R.id.txtEmpty);
 
         recyclerViewLayout = this.findViewById(R.id.layoutRecyclerView);
@@ -147,7 +144,11 @@ public class FolderFragment extends AppCompatActivity{
         btnOpenFolder.setOnClickListener(v->{
             showMenu(v);
         });
-
+        btnSearch.setOnClickListener(v->{
+            Intent intent = new Intent(getApplicationContext(), SearchFragment.class);
+            intent.putExtra("group", (Serializable) currentGroup);
+            startActivity(intent);
+        });
     }
 
 
@@ -259,10 +260,8 @@ public class FolderFragment extends AppCompatActivity{
                 CreateToast("File Deleted");
                 CheckContents();
             }
-
             @Override
             public void OnFailure() {
-
             }
         });
     }

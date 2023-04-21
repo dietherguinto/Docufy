@@ -3,11 +3,6 @@ package com.gr8.knowledgemanagersystem.dao;
 import android.net.Uri;
 import android.os.Environment;
 
-import androidx.annotation.NonNull;
-
-import com.google.android.gms.tasks.OnCompleteListener;
-import com.google.android.gms.tasks.OnFailureListener;
-import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -17,8 +12,6 @@ import com.google.firebase.storage.UploadTask;
 import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
-
-import java.io.IOException;
 
 public class DAOFile {
 
