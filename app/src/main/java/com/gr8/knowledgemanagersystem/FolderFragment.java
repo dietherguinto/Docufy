@@ -253,14 +253,18 @@ public class FolderFragment extends AppCompatActivity{
     }
     void DeleteFile(int position){
         File file = fileList.get(position);
-        daoFile.deleteFileStorage(file).addOnCompleteListener(
-                task -> {
-                        daoFile.deleteFileDB(file).addOnCompleteListener(task1 -> {
-                            CreateToast("File Deleted");
-                            CheckContents();
-                        });
-                }
-        );
+        daoFile.DeleteFile(file, new OnCallBacks() {
+            @Override
+            public void OnSuccess() {
+                CreateToast("File Deleted");
+                CheckContents();
+            }
+
+            @Override
+            public void OnFailure() {
+
+            }
+        });
     }
     //
     //Delete Properties

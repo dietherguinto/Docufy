@@ -4,3 +4,4 @@ public interface OnCallBacks {
     void OnSuccess();
     void OnFailure();
 }
+

@@ -1,6 +1,7 @@
 package com.gr8.knowledgemanagersystem.dao;
 
 import android.net.Uri;
+import android.os.Environment;
 
 import androidx.annotation.NonNull;
 
@@ -17,6 +18,8 @@ import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 
+import java.io.IOException;
+
 public class DAOFile {
 
     StorageReference storageGroup;
@@ -31,12 +34,26 @@ public class DAOFile {
         }
         return DAOFile.instance;
     }
+    DatabaseReference getParentDBReference(File file){
+        return FirebaseDatabase.getInstance().getReferenceFromUrl(file.getParentGroupDBPath());
+    }
+    StorageReference getParentStorageReference(File file){
+        return FirebaseStorage.getInstance().getReferenceFromUrl(file.getParentGroupStoragePath());
+    }
+    StorageReference getFileStorageReference(File file){
+        return getParentStorageReference(file).child("files").child(file.getFileFullName());
+    }
+    public StorageReference getStorageGroup(){return storageGroup;}
+
+    //Upload Methods
     public UploadTask uploadFileStorage(Uri fileUri, String fileExtension, String name,Group group){
         return group.getGroupStoragePath().child("files").child(name+"."+fileExtension).putFile(fileUri);
     }
     public Task<Void> uploadFileDB(File file, Group group){
         return group.getGroupDbPath().child("files").child(file.getFileName()).setValue(file);
     }
+    //
+    //Delete Methods
     public void DeleteFile(File file, OnCallBacks onCallBacks){
         deleteFileStorage(file).addOnSuccessListener(unused -> deleteFileDB(file)
                     .addOnSuccessListener(unused1 -> onCallBacks.OnSuccess())
@@ -44,23 +61,28 @@ public class DAOFile {
                         .OnFailure()))
                 .addOnFailureListener(e -> onCallBacks.OnFailure());
     }
-    public Task<Void> deleteFileDB(File file){
+    private Task<Void> deleteFileDB(File file){
         return getParentDBReference(file).child("files").child(file.getFileName()).removeValue();
     }
-    public Task<Void> deleteFileStorage(File file){
+    private Task<Void> deleteFileStorage(File file){
         return getParentStorageReference(file).child("files").child(file.getFileFullName()).delete();
     }
-    DatabaseReference getParentDBReference(File file){
-        return FirebaseDatabase.getInstance().getReferenceFromUrl(file.getParentGroupDBPath());
+    //
+    //Download Methods
+    public void DownloadFile(File file, OnCallBacks onCallBacks){
+        String downloadsDirPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath();
+
+        java.io.File localFile = new java.io.File(downloadsDirPath,file.getFileFullName());
+        getFileStorageReference(file).getFile(localFile)
+                .addOnSuccessListener(taskSnapshot -> {
+                    // File downloaded successfully
+                    onCallBacks.OnSuccess();
+                })
+                .addOnFailureListener(exception -> {
+                    // Handle any errors
+                    onCallBacks.OnFailure();
+                });
     }
-    StorageReference getParentStorageReference(File file){
-        return FirebaseStorage.getInstance().getReferenceFromUrl(file.getParentGroupStoragePath());
-    }
-    public DatabaseReference getFileDBPath(Group group){
-        return group.getGroupDbPath().child("files");
-    }
-    public StorageReference getFileStoragePath(Group group){
-        return group.getGroupStoragePath().child("files");
-    }
-    public StorageReference getStorageGroup(){return storageGroup;}
+    //
+
 }
