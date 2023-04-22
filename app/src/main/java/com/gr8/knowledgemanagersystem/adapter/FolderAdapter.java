@@ -57,7 +57,9 @@ public class FolderAdapter extends RecyclerView.Adapter<FolderAdapter.MyViewHold
     public int getItemCount() {
         return groupList.size();
     }
-
+    public void setGroupList(ArrayList<Group> groupList){
+        this.groupList = groupList;
+    }
     public static class MyViewHolder extends RecyclerView.ViewHolder {
 
         String folderName;

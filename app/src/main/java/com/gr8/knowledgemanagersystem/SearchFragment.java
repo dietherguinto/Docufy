@@ -14,10 +14,8 @@ import android.widget.TextView;
 
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
-import com.gr8.knowledgemanagersystem.FileFragment;
-import com.gr8.knowledgemanagersystem.FolderFragment;
-import com.gr8.knowledgemanagersystem.R;
 import com.gr8.knowledgemanagersystem.adapter.FileAdapter;
 import com.gr8.knowledgemanagersystem.adapter.FolderAdapter;
 import com.gr8.knowledgemanagersystem.object.File;
@@ -33,17 +31,20 @@ public class SearchFragment extends AppCompatActivity {
     String folderName;
     TextView txtFolderName;
     SearchView searchView;
+
     RecyclerView recyclerViewLayout;
     //
     //Recyclerview File Variables
     FileAdapter fileAdapter;
-    ArrayList<File> fileList;
-    ArrayList<File> searchFileList;
+    ArrayList<File> datasetFileList= new ArrayList<>();
+    ArrayList<File> currentFileList= new ArrayList<>();
+    ArrayList<File> searchFileList= new ArrayList<>();
     //
     // Recyclerview Group Variables
     FolderAdapter folderAdapter;
-    ArrayList<Group> groupList;
-    ArrayList<Group> searchGroupList;
+    ArrayList<Group> datasetGroupList = new ArrayList<>();
+    ArrayList<Group> currentGroupList= new ArrayList<>();
+    ArrayList<Group> searchGroupList= new ArrayList<>();
     //
 
 
@@ -58,13 +59,9 @@ public class SearchFragment extends AppCompatActivity {
         txtFolderName = this.findViewById(R.id.txtFolderName);
         recyclerViewLayout.setLayoutManager(new LinearLayoutManager(this));
         //RecyclerFile
-        fileList = new ArrayList<>();
-        searchFileList = new ArrayList<>();
         fileAdapter = new FileAdapter(searchFileList,this,getRecyclerFileMethods());
         //RecyclerGroup
-        groupList = new ArrayList<>();
-        searchGroupList = new ArrayList<>();
-        folderAdapter = new FolderAdapter(this,groupList,getRecyclerViewGroup());
+        folderAdapter = new FolderAdapter(this,searchGroupList,getRecyclerViewGroup());
 
         currentGroup = (Group)getIntent().getSerializableExtra("group");
         if (currentGroup!= null) {
@@ -72,8 +69,8 @@ public class SearchFragment extends AppCompatActivity {
             txtFolderName.setText(folderName);
         }
 
-        LoadAllFile();
-        LoadAllFolder();
+        LoadCurrentAllFile();
+        LoadAllCurrentFolder();
 
         ConcatAdapter concatAdapter = new ConcatAdapter(folderAdapter,fileAdapter);
         recyclerViewLayout.setAdapter(concatAdapter);
@@ -82,78 +79,121 @@ public class SearchFragment extends AppCompatActivity {
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
             @Override
             public boolean onQueryTextSubmit(String query) {
-                performSearch(query);
+                FilterFileData(query);
+                FilterGroupData(query);
                 return true;
             }
 
             @Override
             public boolean onQueryTextChange(String newText) {
-                performSearch(newText);
+                if(newText.isEmpty()){
+                    UpdateGroupSearchData(currentGroupList);
+                    UpdateFileSearchData(currentFileList);
+                }
+                else{
+                    FilterFileData(newText);
+                    FilterGroupData(newText);
+                }
                 return true;
             }
         });
 
     }
-    private void performSearch(String query) {
-        // Filter the data based on the query string
-         searchGroupList = filterGroupData(query);
-         searchFileList = filterFileData(query);
 
-         folderAdapter.notifyDataSetChanged();
-         fileAdapter.notifyDataSetChanged();
-    }
-    private ArrayList<Group> filterGroupData(String query) {
+    private void FilterGroupData(String query) {
         ArrayList<Group> results = new ArrayList<>();
 
-        for (Group item : groupList) {
-            if(item.getGroupName().toLowerCase().contains(query.toLowerCase())){
+        for (Group item : datasetGroupList) {
+            if(GroupSearchLogic(item,query)){
                 results.add(item);
             }
         }
-        return results;
+        UpdateGroupSearchData(results);
     }
-    private ArrayList<File> filterFileData(String query) {
+    boolean GroupSearchLogic(Group group, String query){
+        return group.getGroupName().toLowerCase().contains(query.toLowerCase());
+    }
+    void UpdateGroupSearchData(ArrayList<Group> newGroupList){
+        searchGroupList.clear();
+        this.searchGroupList.addAll(newGroupList);
+        folderAdapter.setGroupList(searchGroupList);
+        folderAdapter.notifyDataSetChanged();
+    }
+
+    void UpdateFileSearchData(ArrayList<File> newFileList){
+        searchFileList.clear();
+        searchFileList.addAll(newFileList);
+        fileAdapter.setFileList(searchFileList);
+        fileAdapter.notifyDataSetChanged();
+    }
+
+    private void FilterFileData(String query) {
         ArrayList<File> results = new ArrayList<>();
 
-        for (File item : fileList) {
-            if(item.getFileFullName().toLowerCase().contains(query.toLowerCase())){
+        for (File item : datasetFileList) {
+            if(FileSearchLogic(item,query)){
                 results.add(item);
             }
         }
-        return results;
+        UpdateFileSearchData(results);
     }
-    void LoadAllFile(){
+    boolean FileSearchLogic(File file, String query){
+        return file.getFileFullName().toLowerCase().contains(query.toLowerCase());
+    }
+    void LoadDataSet(DatabaseReference dbRef){
+        dbRef.child("children").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                for(DataSnapshot childSnapShot : snapshot.getChildren()){
+                    Group group = Group.fromMap((HashMap<String, Object>)childSnapShot.getValue());
+                    datasetGroupList.add(group);
+                    LoadDataSet(group.getGroupDbPath());
+                }
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+        dbRef.child("files").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                for(DataSnapshot childSnapshot:snapshot.getChildren()){
+                    File file = childSnapshot.getValue(File.class);
+                    datasetFileList.add(file);
+                }
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+    }
+    void LoadCurrentAllFile(){
         currentGroup.getGroupDbPath().child("files").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                fileList.clear();
-                searchFileList.clear();
                 for(DataSnapshot childSnapshot:snapshot.getChildren()){
                     File file = childSnapshot.getValue(File.class);
-                    fileList.add(file);
-                    searchFileList.add(file);
+                    currentFileList.add(file);
                 }
-               // searchFileList = fileList;
-                fileAdapter.notifyDataSetChanged();
+                UpdateFileSearchData(currentFileList);
+                datasetFileList.addAll(currentFileList);
             }
-
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-
-            }
+            public void onCancelled(@NonNull DatabaseError error) {}
         });
     }
-    void LoadAllFolder(){
+    void LoadAllCurrentFolder(){
         currentGroup.getGroupDbPath().child("children").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                groupList.clear();
                 for(DataSnapshot childSnapShot : snapshot.getChildren()){
                     Group group = Group.fromMap((HashMap<String, Object>)childSnapShot.getValue());
-                    groupList.add(group);
+                    currentGroupList.add(group);
                 }
-                searchGroupList = groupList;
-                folderAdapter.notifyDataSetChanged();
+                UpdateGroupSearchData(currentGroupList);
+                datasetGroupList.addAll(currentGroupList);
+                for(Group curGroup : currentGroupList){
+                    LoadDataSet(curGroup.getGroupDbPath());
+                }
+
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
@@ -166,8 +206,9 @@ public class SearchFragment extends AppCompatActivity {
             @Override
             public void OnClick(View v, int position) {
                 Intent intent = new Intent(getApplicationContext(), FileFragment.class);
-                intent.putExtra("file",(Serializable) fileList.get(position));
+                intent.putExtra("file",(Serializable) searchFileList.get(position));
                 startActivity(intent);
+                finish();
             }
             @Override
             public void OnHold(View v, int position){
@@ -180,8 +221,9 @@ public class SearchFragment extends AppCompatActivity {
             @Override
             public void OnClick(View v, int position) {
                 Intent intent = new Intent(getApplicationContext(), FolderFragment.class);
-                intent.putExtra("group", (Serializable) groupList.get(position));
+                intent.putExtra("group", (Serializable) searchGroupList.get(position));
                 startActivity(intent);
+                finish();
             }
 
             @Override

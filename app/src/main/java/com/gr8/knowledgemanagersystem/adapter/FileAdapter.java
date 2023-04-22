@@ -51,6 +51,9 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.MyViewHolder> 
     public int getItemCount() {
         return fileList.size();
     }
+    public void setFileList(ArrayList<File> fileList){
+        this.fileList = fileList;
+    }
 
     public interface RecyclerViewMethods {
         public void OnClick(View v, int position);
