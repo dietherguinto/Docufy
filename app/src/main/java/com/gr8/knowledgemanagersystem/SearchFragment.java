@@ -29,7 +29,6 @@ public class SearchFragment extends AppCompatActivity {
 
     Group currentGroup;
     String folderName;
-    TextView txtFolderName;
     SearchView searchView;
 
     RecyclerView recyclerViewLayout;
@@ -56,7 +55,6 @@ public class SearchFragment extends AppCompatActivity {
 
         searchView = findViewById(R.id.search_view);
         recyclerViewLayout = this.findViewById(R.id.layoutRecyclerView);
-        txtFolderName = this.findViewById(R.id.txtFolderName);
         recyclerViewLayout.setLayoutManager(new LinearLayoutManager(this));
         //RecyclerFile
         fileAdapter = new FileAdapter(searchFileList,this,getRecyclerFileMethods());
@@ -66,7 +64,6 @@ public class SearchFragment extends AppCompatActivity {
         currentGroup = (Group)getIntent().getSerializableExtra("group");
         if (currentGroup!= null) {
             folderName = currentGroup.getGroupName();
-            txtFolderName.setText(folderName);
         }
 
         LoadCurrentAllFile();

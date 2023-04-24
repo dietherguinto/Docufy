@@ -10,24 +10,25 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="10dp"
-        android:background="#FFEB3B"
+        android:background="@drawable/background_outline"
         android:orientation="horizontal"
-        android:padding="10dp">
+        android:padding="20dp">
 
         <ImageView
             android:id="@+id/imgFileImage"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:src="@drawable/common_google_signin_btn_text_dark" />
+            android:src="@drawable/icon_document_48"
+            app:tint="@color/black" />
 
         <TextView
             android:id="@+id/txtFileName"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_weight="2"
+            android:layout_weight="10"
             android:text="TextView"
-            android:textSize="20sp"
-            tools:textAlignment="center" />
+            android:textColor="@color/txt_primary"
+            android:textSize="20sp" />
     </LinearLayout>
 </androidx.cardview.widget.CardView>
