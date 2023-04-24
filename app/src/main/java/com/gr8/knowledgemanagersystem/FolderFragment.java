@@ -230,9 +230,9 @@ public class FolderFragment extends AppCompatActivity{
             @Override
             public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()){
-                    case R.id.popupFileMove:
+/*                    case R.id.popupFileMove:
 
-                        return true;
+                        return true;*/
                     case R.id.popupFileDelete:
                         CreateDeleteDialog(fileDelete(),position);
                         return true;
@@ -407,9 +407,9 @@ public class FolderFragment extends AppCompatActivity{
             @Override
             public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()){
-                    case R.id.popupFileMove:
+                    /*case R.id.popupFileMove:
 
-                        return true;
+                        return true;*/
                     case R.id.popupFileDelete:
                         CreateDeleteDialog(groupDelete(),position);
                         return true;

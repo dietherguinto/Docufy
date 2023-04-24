@@ -11,6 +11,9 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -21,11 +24,14 @@ import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 public class FileFragment extends AppCompatActivity {
 
     private static final int PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE = 123;
-    boolean willDownload = false;
     DAOFile daoFile;
 
     TextView txtFileName, txtOwnerName;
-    Button btnDeleteFile,btnDownloadFile;
+    ImageView btnDeleteFile,btnDownloadFile;
+    ImageButton btnBack;
+
+    boolean isLoading =false;
+    ProgressBar progressBar;
 
     File currentFile;
     FolderFragment parentFolderFragment;
@@ -41,6 +47,7 @@ public class FileFragment extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_file_fragment);
+        getSupportActionBar().hide();
 
         daoFile = DAOFile.getInstance();
 
@@ -48,6 +55,9 @@ public class FileFragment extends AppCompatActivity {
         txtOwnerName = findViewById(R.id.txtOwnerName);
         btnDeleteFile = findViewById(R.id.btnDeleteFile);
         btnDownloadFile = findViewById(R.id.btnDownload);
+        btnBack = findViewById(R.id.btnBack);
+        progressBar = findViewById(R.id.progressBar);
+        GonnaLoad(false);
 
         currentFile = (File)getIntent().getSerializableExtra("file");
         parentFolderFragment = (FolderFragment) getIntent().getSerializableExtra("folderFragment");
@@ -57,6 +67,7 @@ public class FileFragment extends AppCompatActivity {
         }
         btnDeleteFile.setOnClickListener(v -> CreateDeleteDialog());
         btnDownloadFile.setOnClickListener(v->DownloadCurrentFile());
+        btnBack.setOnClickListener(v -> {finish();});
     }
     //Download Methods
     boolean CheckWritePermission(){
@@ -86,21 +97,26 @@ public class FileFragment extends AppCompatActivity {
         }
     }
     void DownloadCurrentFile(){
-        if(!CheckWritePermission())return;
+        if(!CheckWritePermission()|isLoading)return;
+        GonnaLoad(true);
         daoFile.DownloadFile(currentFile, new OnCallBacks() {
             @Override
             public void OnSuccess() {
                 CreateToast("Download Successfully");
+                GonnaLoad(false);
             }
 
             @Override
             public void OnFailure() {
+
                 CreateToast("Download Failed");
+                GonnaLoad(false);
             }
         });
     }
     //
     void CreateDeleteDialog(){
+        if(isLoading)return;
         dialogBuilder = new AlertDialog.Builder(this);
         final View filePopView = getLayoutInflater().inflate(R.layout.dialog_delete_confirmation,null);
 
@@ -120,9 +136,12 @@ public class FileFragment extends AppCompatActivity {
     }
 
     void DeleteFile(){
+        if(isLoading)return;
+        GonnaLoad(true);
         daoFile.DeleteFile(currentFile, new OnCallBacks() {
             @Override
             public void OnSuccess() {
+                GonnaLoad(false);
                 CreateToast("File is Deleted");
                 Intent intent = new Intent();
                 setResult(RESULT_OK,intent);
@@ -132,11 +151,20 @@ public class FileFragment extends AppCompatActivity {
 
             @Override
             public void OnFailure() {
+                GonnaLoad(false);
                 CreateToast("Something wrong happen");
             }
         });
     }
     void CreateToast(String text){
         Toast.makeText(FileFragment.this,text,Toast.LENGTH_SHORT).show();
+    }
+    void GonnaLoad(boolean isLoading){
+        this.isLoading = isLoading;
+        if(isLoading){
+            progressBar.setVisibility(View.VISIBLE);
+            return;
+        }
+        progressBar.setVisibility(View.INVISIBLE);
     }
 }
