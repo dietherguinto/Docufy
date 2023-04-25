@@ -5,6 +5,7 @@
     android:id="@+id/layoutMain"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/primary"
     tools:context=".LogIn">
 
     <LinearLayout
@@ -20,14 +21,17 @@
             android:id="@+id/txtTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="20dp"
-            android:text="Log In"
+            android:padding="10dp"
+            android:text="DocuFy"
             android:textAlignment="center"
-            android:textSize="48sp" />
+            android:textSize="48sp"
+            android:textColor="@color/primary"
+            android:textStyle="bold"
+            android:background="@drawable/background_stroke"/>
 
         <Space
             android:layout_width="match_parent"
-            android:layout_height="120dp" />
+            android:layout_height="100dp" />
 
         <EditText
             android:id="@+id/inputEmail"
@@ -38,7 +42,13 @@
             android:hint="Email"
             android:inputType="textPersonName"
             android:paddingStart="20dp"
-            android:textSize="24sp" />
+            android:textSize="28sp"
+            android:textColorHint="@color/txt_primary"
+            android:textColor="@color/txt_primary"
+            android:background="@drawable/background_outline"
+            android:padding="6dp"
+            android:drawableLeft="@drawable/baseline_email_24"
+            android:drawablePadding="9dp"/>
 
         <EditText
             android:id="@+id/inputPassword"
@@ -50,15 +60,40 @@
             android:inputType="textPersonName"
             android:paddingStart="20dp"
             android:password="true"
-            android:textSize="24sp" />
+            android:textSize="28sp"
+            android:textColorHint="@color/txt_primary"
+            android:textColor="@color/txt_primary"
+            android:background="@drawable/background_outline"
+            android:padding="6dp"
+            android:drawableLeft="@drawable/baseline_info_24"
+            android:drawablePadding="9dp"/>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="60dp" />
+
+        <ProgressBar
+            android:id="@+id/progressBar2"
+            style="?android:attr/progressBarStyle"
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_marginTop="10dp" />
 
         <Button
             android:id="@+id/btnLogIn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginLeft="30dp"
+            android:layout_marginRight="30dp"
             android:padding="10dp"
             android:text="Log In"
-            android:textSize="20sp" />
+            android:textSize="20sp"
+            android:backgroundTint="@color/tertiary"/>
+
+        <Space
+            android:layout_width="match_parent"
+            android:layout_height="20dp" />
 
         <Button
             android:id="@+id/btnSignUp"
@@ -66,6 +101,11 @@
             android:layout_height="wrap_content"
             android:padding="10dp"
             android:text="Create Account"
-            android:textSize="20sp" />
+            android:textSize="20sp"
+            android:layout_marginLeft="30dp"
+            android:layout_marginRight="30dp"
+            android:backgroundTint="@color/tertiary"/>
+
+
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

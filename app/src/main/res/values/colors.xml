@@ -8,8 +8,8 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <color name="primary">#FCFAFA</color>
-    <color name="secondary">#66CED6</color>
-    <color name="tertiary">#0072BB</color>
-    <color name="txt_primary">#231F20</color>
+    <color name="primary">#F3F3F4</color>
+    <color name="secondary">#705BB5</color>
+    <color name="tertiary">#F17B5B</color>
+    <color name="txt_primary">#8C899A</color>
 </resources>

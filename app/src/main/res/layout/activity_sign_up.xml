@@ -4,20 +4,25 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/primary"
     tools:context=".SignUp">
 
     <TextView
         android:id="@+id/txtSignUp"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginTop="0dp"
         android:text="Sign Up"
+        android:textColor="@color/primary"
+        android:background="@drawable/background_stroke"
+        android:textStyle="bold"
         android:textAlignment="center"
-        android:textSize="60sp"
+        android:textSize="45dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toTopOf="parent"
+        android:padding="6dp"/>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -40,8 +45,14 @@
                 android:layout_margin="20dp"
                 android:ems="10"
                 android:hint="Email"
+                android:textColorHint="@color/txt_primary"
+                android:textColor="@color/txt_primary"
+                android:background="@drawable/background_outline"
+                android:padding="12dp"
                 android:inputType="textPersonName"
-                android:textSize="24sp" />
+                android:textSize="24sp"
+                android:drawableLeft="@drawable/baseline_email_24"
+                android:drawablePadding="9dp" />
 
             <EditText
                 android:id="@+id/inputFirstName"
@@ -50,8 +61,13 @@
                 android:layout_margin="20dp"
                 android:ems="10"
                 android:hint="First Name"
-                android:inputType="textPersonName"
-                android:textSize="24sp" />
+                android:textColorHint="@color/txt_primary"
+                android:textColor="@color/txt_primary"
+                android:background="@drawable/background_outline"
+                android:padding="12dp"
+                android:textSize="24sp"
+                android:drawableLeft="@drawable/baseline_drive_file_rename_outline_24"
+                android:drawablePadding="9dp"/>
 
             <EditText
                 android:id="@+id/inputLastName"
@@ -60,8 +76,14 @@
                 android:layout_margin="20dp"
                 android:ems="10"
                 android:hint="Last Name"
+                android:textColorHint="@color/txt_primary"
+                android:textColor="@color/txt_primary"
+                android:background="@drawable/background_outline"
+                android:padding="12dp"
                 android:inputType="textPersonName"
-                android:textSize="24sp" />
+                android:textSize="24sp"
+                android:drawableLeft="@drawable/baseline_drive_file_rename_outline_24"
+                android:drawablePadding="9dp"/>
 
             <EditText
                 android:id="@+id/inputPassword"
@@ -70,9 +92,15 @@
                 android:layout_margin="20dp"
                 android:ems="10"
                 android:hint="Password"
+                android:textColorHint="@color/txt_primary"
+                android:textColor="@color/txt_primary"
+                android:background="@drawable/background_outline"
+                android:padding="12dp"
                 android:inputType="textPersonName"
                 android:password="true"
-                android:textSize="24sp" />
+                android:textSize="24sp"
+                android:drawableLeft="@drawable/baseline_info_24"
+                android:drawablePadding="9dp"/>
 
             <EditText
                 android:id="@+id/inputReconfirm"
@@ -81,9 +109,16 @@
                 android:layout_margin="20dp"
                 android:ems="10"
                 android:hint="Confirm Password"
+                android:textColorHint="@color/txt_primary"
+                android:textColor="@color/txt_primary"
+                android:background="@drawable/background_outline"
+                android:padding="12dp"
                 android:inputType="textPersonName"
                 android:password="true"
-                android:textSize="24sp" />
+                android:textSize="24sp"
+                android:drawableLeft="@drawable/baseline_info_24"
+                android:drawablePadding="9dp"/>
+
 
             <Button
                 android:id="@+id/btnSignUp"
@@ -91,15 +126,18 @@
                 android:layout_height="wrap_content"
                 android:padding="10dp"
                 android:text="Create Account"
-                android:textSize="20sp" />
+                android:textSize="20sp"
+                android:layout_marginLeft="50dp"
+                android:layout_marginRight="50dp"
+                android:backgroundTint="@color/tertiary"/>
 
-            <Button
-                android:id="@+id/btnLogIn"
+            <ProgressBar
+                android:id="@+id/progressBar5"
+                style="?android:attr/progressBarStyle"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="10dp"
-                android:text="Log In"
-                android:textSize="20sp" />
+                android:layout_height="60dp"/>
+
+
 
         </LinearLayout>
     </ScrollView>
