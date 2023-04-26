@@ -14,6 +14,9 @@ import android.view.View;
 import android.webkit.MimeTypeMap;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -42,8 +45,8 @@ public class MainDashboard extends AppCompatActivity {
     DAOGroups daoGroups;
     DAOFile daoFile;
     TextView txtName;
-    //EditText inputGroupName, inputFileName;
-    Button btnAddGroup;
+    ImageButton btnAddGroup;
+    ProgressBar progressBar;
 
     AlertDialog.Builder dialogBuilder;
     //GroupDialog
@@ -56,10 +59,7 @@ public class MainDashboard extends AppCompatActivity {
     ArrayList<Group> groupList;
 
     String groupName;
-
- //   ActivityResultLauncher<Intent> uploadActivityLauncher;
-
-    Uri fileUri;
+    boolean isLoading = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -75,6 +75,7 @@ public class MainDashboard extends AppCompatActivity {
         daoFile = DAOFile.getInstance();
 
         btnAddGroup = this.findViewById(R.id.btnAdd);
+        progressBar = this.findViewById(R.id.progressBar);
 
         recyclerView = this.findViewById(R.id.layoutRecyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
@@ -82,71 +83,26 @@ public class MainDashboard extends AppCompatActivity {
         groupList = new ArrayList<>();
         groupAdapter = new GroupAdapter(this,groupList, getRecyclerViewMethod());
         recyclerView.setAdapter(groupAdapter);
-
+        GonnaLoad(false);
         LoadAllGroup();
 
         btnAddGroup.setOnClickListener(v -> {
             CreateGroupDialog();
         });
-/*        uploadActivityLauncher = UploadManager.getInstance().getUploadActivityLauncher(
-                MainDashboard.this,inputGroupName.getText().toString(),inputFileName.getText().toString()
-        );
-        btnCreateGroup.setOnClickListener(view -> {
-            CreateGroup(inputGroupName.getText().toString());
-        });
-        btnUploadFile.setOnClickListener(view ->{
-            UploadFile();
-        });*/
 
     }
 
     void CreateGroup(String groupName){
-
+        GonnaLoad(true);
         Group group = new Group(groupName);
         daoGroups.createDB(group).addOnCompleteListener(task -> {
             CreateToast("Group created!");
             LoadAllGroup();
         }).addOnFailureListener(e -> {
+            GonnaLoad(false);
            CreateToast(e.getMessage());
         });
     }
-    void UploadFile(){
-
-        Intent uploadIntent = new Intent();
-        uploadIntent.setAction(Intent.ACTION_GET_CONTENT);
-
-        // We will be redirected to choose file
-        uploadIntent.setType("*/*");
-
-        //uploadActivityLauncher.launch(uploadIntent);
-    }
-
- /*   ActivityResultLauncher<Intent> uploadActivityLauncher = registerForActivityResult(
-            new ActivityResultContracts.StartActivityForResult(),
-            new ActivityResultCallback<ActivityResult>() {
-                @Override
-                public void onActivityResult(ActivityResult result) {
-                    if (result.getResultCode() == Activity.RESULT_OK) {
-
-                        Intent data = result.getData();
-                        fileUri = data.getData();
-                        Group group = new Group(inputGroupName.getText().toString());
-                        String fileName = inputFileName.getText().toString();
-
-                        daoFile.uploadFileStorage(fileUri,getFileExtension(fileUri),fileName,group)
-                                .addOnCompleteListener(task -> {
-
-                                    File file = new File(fileName,mAuth.getCurrentUser().getEmail());
-                                    daoFile.uploadFileDB(file,group).addOnCompleteListener(task1 -> {
-                                        CreateToast("Upload Success");
-                            });
-                        }).addOnFailureListener(exception -> {
-                            CreateToast(exception.getMessage());
-                        });
-
-                    }
-                }
-            });*/
 
     void LoadAllGroup(){
         daoGroups.getDbGroup().addListenerForSingleValueEvent(new ValueEventListener() {
@@ -158,15 +114,18 @@ public class MainDashboard extends AppCompatActivity {
                     groupList.add(group);
                 }
                 groupAdapter.notifyDataSetChanged();
+                GonnaLoad(false);
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-
+                GonnaLoad(false);
             }
         });
 
     }
     void CreateGroupDialog(){
+        if(isLoading)return;
+
         dialogBuilder = new AlertDialog.Builder(this);
         final View groupPopView = getLayoutInflater().inflate(R.layout.dialog_group,null);
 
@@ -192,14 +151,17 @@ public class MainDashboard extends AppCompatActivity {
           startActivity(intent);
         };
     }
+    void GonnaLoad(boolean gonnaLoad){
+        isLoading = gonnaLoad;
+        if(gonnaLoad){
+            progressBar.setVisibility(View.VISIBLE);
+            return;
+        }
+        progressBar.setVisibility(View.INVISIBLE);
+    }
     void CreateToast(String text){
         Toast.makeText(MainDashboard.this,text,Toast.LENGTH_SHORT).show();
 
     }
-    private String getFileExtension(Uri uriFile){
 
-        ContentResolver contentResolver = getContentResolver();
-        MimeTypeMap mime = MimeTypeMap.getSingleton();
-        return mime.getExtensionFromMimeType(contentResolver.getType(uriFile));
-    }
 }

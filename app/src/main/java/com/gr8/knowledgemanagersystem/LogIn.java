@@ -10,6 +10,7 @@ import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -27,6 +28,7 @@ public class LogIn extends AppCompatActivity {
     FirebaseAuth mAuth;
     EditText inputEmail, inputPassword;
     Button btnLogIn, btnSignUp;
+    ProgressBar progressBar;
 
     boolean isLoading = false;
 
@@ -34,16 +36,19 @@ public class LogIn extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
+        getSupportActionBar().hide();
 
         mAuth = FirebaseAuth.getInstance();
         inputEmail = this.findViewById(R.id.inputEmail);
         inputPassword = this.findViewById(R.id.inputPassword);
+        progressBar = this.findViewById(R.id.progressBar);
 
         btnLogIn = this.findViewById(R.id.btnLogIn);
         btnSignUp = this.findViewById(R.id.btnSignUp);
 
         btnLogIn.setOnClickListener(v -> LogInButton(v));
         btnSignUp.setOnClickListener(v -> SignUpButton());
+        GonnaLoad(false);
     }
 
     void SignUpButton(){
@@ -54,12 +59,13 @@ public class LogIn extends AppCompatActivity {
     }
     void LogInButton(View view){
         if(isLoading)return;
-        isLoading =true;
+
+        GonnaLoad(true);
         if(CheckInput(view)){
             LogInUser();
             return;
         }
-        isLoading = false;
+        GonnaLoad(false);
     }
     void LogInUser(){
         String email = inputEmail.getText().toString();
@@ -69,7 +75,7 @@ public class LogIn extends AppCompatActivity {
             @Override
             public void onComplete(@NonNull Task<AuthResult> task) {
                 if(task.isSuccessful()){
-                    isLoading=false;
+                    GonnaLoad(false);
                     Intent intent = new Intent(LogIn.this,MainDashboard.class);
                     startActivity(intent);
                     LogIn.this.finish();
@@ -78,7 +84,7 @@ public class LogIn extends AppCompatActivity {
         }).addOnFailureListener(new OnFailureListener() {
             @Override
             public void onFailure(@NonNull Exception e) {
-                isLoading=false;
+                GonnaLoad(false);
                 if(e instanceof FirebaseAuthInvalidCredentialsException){
                     inputPassword.setError("Invalid password");
                 }
@@ -104,6 +110,14 @@ public class LogIn extends AppCompatActivity {
             inputEmail.setError("Please enter a valid email");
             return false;
         }
+    }
+    void GonnaLoad(boolean gonnaLoad){
+        isLoading = gonnaLoad;
+        if(gonnaLoad){
+            progressBar.setVisibility(View.VISIBLE);
+            return;
+        }
+        progressBar.setVisibility(View.INVISIBLE);
     }
 
     void ShowSnackbar(String text, View view){

@@ -24,6 +24,7 @@ import android.webkit.MimeTypeMap;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.PopupMenu;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -82,6 +83,9 @@ public class FolderFragment extends AppCompatActivity{
     Button popDelete_btnConfirmDelete;
     Button popDelete_btnCancelDelete;
     //
+    //
+    ProgressBar progressBar;
+    boolean isLoading = false;
     //ActivityResultLauncher
     private final ActivityResultLauncher<Intent> fileFragmentLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
@@ -115,6 +119,7 @@ public class FolderFragment extends AppCompatActivity{
         btnOpenFolder = this.findViewById(R.id.btnOptions);
         btnSearch = this.findViewById(R.id.btnSearch);
         txtEmpty = this.findViewById(R.id.txtEmpty);
+        progressBar = this.findViewById(R.id.progressBar);
 
         recyclerViewLayout = this.findViewById(R.id.layoutRecyclerView);
         recyclerViewLayout.setLayoutManager(new LinearLayoutManager(this));
@@ -129,6 +134,7 @@ public class FolderFragment extends AppCompatActivity{
         mAuth = FirebaseAuth.getInstance();
         daoGroups = DAOGroups.getInstance();
         daoFile = DAOFile.getInstance();
+        GonnaLoad(false);
 
         currentGroup = (Group)getIntent().getSerializableExtra("group");
         if (currentGroup!= null) {
@@ -151,8 +157,17 @@ public class FolderFragment extends AppCompatActivity{
         });
     }
 
+    void GonnaLoad(boolean gonnaLoad){
+        isLoading = gonnaLoad;
+        if(gonnaLoad){
+            progressBar.setVisibility(View.VISIBLE);
+            return;
+        }
+        progressBar.setVisibility(View.INVISIBLE);
+    }
 
     public void CheckContents(){
+        GonnaLoad(true);
         LoadAllFile();
         LoadAllFolder();
         CheckFolderEmpty();
@@ -168,11 +183,12 @@ public class FolderFragment extends AppCompatActivity{
                     fileList.add(file);
                 }
                 fileAdapter.notifyDataSetChanged();
+                GonnaLoad(false);
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-
+                GonnaLoad(false);
             }
         });
     }
@@ -202,10 +218,11 @@ public class FolderFragment extends AppCompatActivity{
                     groupList.add(group);
                 }
                 folderAdapter.notifyDataSetChanged();
+                GonnaLoad(false);
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-
+                GonnaLoad(false);
             }
         });
     }
@@ -253,15 +270,19 @@ public class FolderFragment extends AppCompatActivity{
         };
     }
     void DeleteFile(int position){
+        if(isLoading)return;
+        GonnaLoad(true);
         File file = fileList.get(position);
         daoFile.DeleteFile(file, new OnCallBacks() {
             @Override
             public void OnSuccess() {
                 CreateToast("File Deleted");
+                GonnaLoad(false);
                 CheckContents();
             }
             @Override
             public void OnFailure() {
+                GonnaLoad(false);
             }
         });
     }
@@ -291,6 +312,8 @@ public class FolderFragment extends AppCompatActivity{
     //
     //Pop Up Menu
     void showMenu(View view){
+        if(isLoading)return;
+
         PopupMenu popup = new PopupMenu(this,view);
         popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
             @Override
@@ -345,6 +368,7 @@ public class FolderFragment extends AppCompatActivity{
 
 
     void UploadFile(Uri fileUri, String fileName){
+        GonnaLoad(true);
         String fileExtension = getFileExtension(fileUri);
         daoFile.uploadFileStorage(fileUri,fileExtension,fileName,currentGroup)
                 .addOnCompleteListener(task -> {
@@ -357,6 +381,7 @@ public class FolderFragment extends AppCompatActivity{
                     });
                 }).addOnFailureListener(exception -> {
                     CreateToast(exception.getMessage());
+                    GonnaLoad(false);
                 });
     }
     private String getFileExtension(Uri uriFile){
@@ -392,13 +417,15 @@ public class FolderFragment extends AppCompatActivity{
         groupDialog.show();
     }
     void CreateGroup(String groupName){
-
+        GonnaLoad(true);
         Group group = new Group(groupName,currentGroup);
         daoGroups.createDB(group,currentGroup).addOnCompleteListener(task -> {
             CreateToast("Group created!");
             LoadAllFolder();
+            GonnaLoad(false);
         }).addOnFailureListener(e -> {
             CreateToast(e.getMessage());
+            GonnaLoad(false);
         });
     }
     void showFolderHold(View view, int position){
@@ -430,17 +457,21 @@ public class FolderFragment extends AppCompatActivity{
         };
     }
     void DeleteGroup(int position){
+        if(isLoading)return;
+        GonnaLoad(true);
         Group group = groupList.get(position);
         daoGroups.DeleteGroup(group, new OnCallBacks() {
             @Override
             public void OnSuccess() {
                 CreateToast("Successfully Deleted");
                 CheckContents();
+                GonnaLoad(false);
             }
 
             @Override
             public void OnFailure() {
                 CreateToast("Something went wrong");
+                GonnaLoad(false);
             }
         });
     }

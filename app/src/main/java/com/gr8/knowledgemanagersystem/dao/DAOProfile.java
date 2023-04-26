@@ -1,11 +1,13 @@
 package com.gr8.knowledgemanagersystem.dao;
 
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.gr8.knowledgemanagersystem.object.Profile;
 
+import java.net.Authenticator;
 import java.util.HashMap;
 
 public class DAOProfile {
@@ -17,8 +19,7 @@ public class DAOProfile {
         dbProfile = db.getReference("Profile");
     }
     public Task<Void> add(Profile profile){
-
-        return dbProfile.child(profile.getEmail()).setValue(profile);
+        return dbProfile.child(FirebaseAuth.getInstance().getUid()).setValue(profile);
     }
     public Task<Void> update(Profile profile){
         HashMap<String,Object> hashMap = new HashMap<>();

@@ -10,6 +10,7 @@ import android.util.Patterns;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 
 import com.google.android.gms.tasks.OnCompleteListener;
@@ -36,6 +37,7 @@ public class SignUp extends AppCompatActivity {
     EditText inputEmail, inputPassword, inputReconfirm,
             inputFirstName, inputLastName;
     Button btnLogIn, btnSignUp;
+    ProgressBar progressBar;
 
     String userId;
 
@@ -45,6 +47,7 @@ public class SignUp extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign_up);
+        getSupportActionBar().hide();
 
         mAuth = FirebaseAuth.getInstance();
         daoProfile = new DAOProfile();
@@ -54,18 +57,19 @@ public class SignUp extends AppCompatActivity {
         inputReconfirm = this.findViewById(R.id.inputReconfirm);
         inputFirstName = this.findViewById(R.id.inputFirstName);
         inputLastName = this.findViewById(R.id.inputLastName);
+        progressBar = this.findViewById(R.id.progressBar);
 
         btnSignUp = this.findViewById(R.id.btnSignUp);
-        btnLogIn = this.findViewById(R.id.btnLogIn);
+        //btnLogIn = this.findViewById(R.id.btnLogIn);
 
         btnSignUp.setOnClickListener(v -> SignUpButton(v));
-        btnLogIn.setOnClickListener(v -> LogInButton());
-
+        //btnLogIn.setOnClickListener(v -> LogInButton());
+        GonnaLoad(false);
     }
 
     void SignUpButton(View view){
         if(isLoading)return;
-        isLoading = true;
+        GonnaLoad(true);
 
         if(CheckInput(view)){
             CreateAccount(new CreateCallBack() {
@@ -76,7 +80,7 @@ public class SignUp extends AppCompatActivity {
             });
             return;
         }
-        isLoading = false;
+        GonnaLoad(false);
     }
     void CreateAccount(CreateCallBack callBack){
         String email = inputEmail.getText().toString();
@@ -91,7 +95,7 @@ public class SignUp extends AppCompatActivity {
                 }
                 else{
                     CreateToast("Something went wrong!");
-                    isLoading = false;
+                    GonnaLoad(false);
                 }
             }
         });
@@ -107,11 +111,11 @@ public class SignUp extends AppCompatActivity {
             mAuth.signOut();
             CreateToast("Account Created!");
             SignUp.this.finish();
-            isLoading = false;
+            GonnaLoad(false);
         }).addOnFailureListener(e -> {
             mAuth.getCurrentUser().delete();
             CreateToast(e.getMessage());
-            isLoading = false;
+            GonnaLoad(false);
         });
 
     }
@@ -141,6 +145,14 @@ public class SignUp extends AppCompatActivity {
             ShowSnackbar(text,v);
             return false;
         }
+    }
+    void GonnaLoad(boolean gonnaLoad){
+        isLoading=gonnaLoad;
+        if(isLoading){
+            progressBar.setVisibility(View.VISIBLE);
+            return;
+        }
+        progressBar.setVisibility(View.INVISIBLE);
     }
     void ShowSnackbar(String text, View view){
         Snackbar snackbar= Snackbar.make(view,text,Snackbar.LENGTH_SHORT);
