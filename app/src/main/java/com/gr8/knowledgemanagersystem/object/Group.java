@@ -6,22 +6,30 @@ import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class Group implements Serializable{
 
     Group parentGroup;
     String groupName;
+    String ownerEmail;
 
+    boolean allAccess = true;
+
+    List<String> emailList = new ArrayList<>();
 
     public Group(){}
     public Group(String groupName) {
         this.groupName = groupName;
     }
-    public Group(String groupName,Group parentGroup) {
+    public Group(String groupName,Group parentGroup,String ownerEmail, List<String>emailList) {
         this.groupName = groupName;
         this.parentGroup = parentGroup;
+        this.ownerEmail = ownerEmail;
+        this.emailList = emailList;
     }
     public String getGroupDbPathString(){
         return getGroupDbPath().toString();
@@ -48,6 +56,18 @@ public class Group implements Serializable{
     public String getGroupName() {
         return groupName;
     }
+    public void setAllAccess(boolean allAccess){
+        this.allAccess = allAccess;
+    }
+    public String getOwnerEmail(){
+        return ownerEmail;
+    }
+
+    public boolean canBeAccessed(String email){
+        if(allAccess)return true;
+        if(ownerEmail.matches(email))return true;
+        return emailList.contains(email);
+    }
 
     public void setGroupName(String groupName) {
         this.groupName = groupName;
@@ -56,6 +76,8 @@ public class Group implements Serializable{
     public Map<String, Object> toMap() {
         HashMap<String, Object> result = new HashMap<>();
         result.put("groupName", groupName);
+        result.put("ownerEmail",ownerEmail);
+        result.put("emailList", emailList);
 
         // Serialize the Group object using its own toMap() method
         if (parentGroup != null) {
@@ -66,12 +88,14 @@ public class Group implements Serializable{
     public static Group fromMap(Map<String, Object> map) {
         String groupName = (String) map.get("groupName");
         Group parentGroup = null;
+        String ownerEmail = (String) map.get("ownerEmail");
+        List<String> emailList = (List<String>) map.get("emailList");
 
         Map<String, Object> parentMap = (Map<String, Object>) map.get("parentGroup");
         if (parentMap != null) {
             parentGroup = Group.fromMap(parentMap);
         }
-        return new Group(groupName,parentGroup);
+        return new Group(groupName,parentGroup,ownerEmail,emailList);
     }
     public enum GroupRole{
         Editor,

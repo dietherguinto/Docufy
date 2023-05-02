@@ -28,6 +28,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
@@ -42,7 +43,9 @@ import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 
 public class FolderFragment extends AppCompatActivity{
 
@@ -69,6 +72,7 @@ public class FolderFragment extends AppCompatActivity{
     //File Upload Variables
     AlertDialog fileDialog;
     EditText popFile_inputFileName;
+    TextInputLayout popFile_inputLayout;
     Button popFile_btnUpload, popFile_btnCancel;
 
     //
@@ -76,6 +80,7 @@ public class FolderFragment extends AppCompatActivity{
     AlertDialog.Builder dialogBuilder;
     AlertDialog groupDialog;
     EditText popGroup_inputGroupName;
+    TextInputLayout popGroup_inputLayout;
     Button popGroup_btnCreateGroup, popGroup_btnCancel;
     //
     //Delete Dialog
@@ -342,16 +347,25 @@ public class FolderFragment extends AppCompatActivity{
         final View filePopView = getLayoutInflater().inflate(R.layout.dialog_file,null);
 
         popFile_inputFileName = filePopView.findViewById(R.id.inputFileName);
+        popFile_inputLayout = filePopView.findViewById(R.id.inputLayout);
         popFile_btnCancel = filePopView.findViewById(R.id.btnCancel);
         popFile_btnUpload = filePopView.findViewById(R.id.btnUpload);
 
         popFile_inputFileName.setText(getFileNameFromUri(this,fileUri));
         popFile_btnCancel.setOnClickListener(v -> {
             fileDialog.hide();
+            fileDialog.dismiss();
         });
         popFile_btnUpload.setOnClickListener(v -> {
-            UploadFile(fileUri,popFile_inputFileName.getText().toString());
+            String input = popFile_inputFileName.getText().toString();
+            if(!CheckStringValidation(input)){
+                popFile_inputLayout.setError("File name cannot contain \".$#\\[\\]/\" characters");
+                return;
+            }
+            popFile_inputLayout.setError(null);
+            UploadFile(fileUri,input);
             fileDialog.hide();
+            fileDialog.dismiss();
         });
         dialogBuilder.setView(filePopView);
         fileDialog = dialogBuilder.create();
@@ -402,23 +416,38 @@ public class FolderFragment extends AppCompatActivity{
         final View groupPopView = getLayoutInflater().inflate(R.layout.dialog_group,null);
 
         popGroup_inputGroupName = groupPopView.findViewById(R.id.inputGroupName);
+        popGroup_inputLayout = groupPopView.findViewById(R.id.inputLayout);
         popGroup_btnCancel = groupPopView.findViewById(R.id.btnCancel);
         popGroup_btnCreateGroup = groupPopView.findViewById(R.id.btnCreate);
 
         popGroup_btnCancel.setOnClickListener(v -> {
             groupDialog.hide();
+            groupDialog.dismiss();
         });
         popGroup_btnCreateGroup.setOnClickListener(v -> {
-            CreateGroup(popGroup_inputGroupName.getText().toString());
+            String input = popGroup_inputGroupName.getText().toString();
+            if(!CheckStringValidation(input)){
+                popGroup_inputLayout.setError("Group name cannot contain \".$#\\[\\]/\" characters");
+                return;
+            }
+            popGroup_inputLayout.setError(null);
+            CreateGroup(input);
             groupDialog.hide();
+            groupDialog.dismiss();
         });
         dialogBuilder.setView(groupPopView);
         groupDialog = dialogBuilder.create();
         groupDialog.show();
     }
+    boolean CheckStringValidation(String input){
+        String regex = "[.$#\\[\\]/]";
+        return !input.matches(".*" + regex + ".*");
+    }
+
     void CreateGroup(String groupName){
         GonnaLoad(true);
-        Group group = new Group(groupName,currentGroup);
+        String owner = FirebaseAuth.getInstance().getCurrentUser().getEmail();
+        Group group = new Group(groupName,currentGroup,owner,null);
         daoGroups.createDB(group,currentGroup).addOnCompleteListener(task -> {
             CreateToast("Group created!");
             LoadAllFolder();

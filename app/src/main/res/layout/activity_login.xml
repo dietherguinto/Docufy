@@ -38,35 +38,35 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="20dp"
+            android:background="@drawable/background_outline"
+            android:drawableLeft="@drawable/baseline_email_24"
+            android:drawablePadding="9dp"
             android:ems="10"
             android:hint="Email"
             android:inputType="textPersonName"
-            android:paddingStart="20dp"
-            android:textSize="28sp"
-            android:textColorHint="@color/txt_primary"
-            android:textColor="@color/txt_primary"
-            android:background="@drawable/background_outline"
             android:padding="6dp"
-            android:drawableLeft="@drawable/baseline_email_24"
-            android:drawablePadding="9dp"/>
+            android:paddingStart="20dp"
+            android:textColor="@color/txt_primary"
+            android:textColorHint="@color/txt_primary"
+            android:textSize="20sp" />
 
         <EditText
             android:id="@+id/inputPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_margin="20dp"
+            android:background="@drawable/background_outline"
+            android:drawableLeft="@drawable/baseline_info_24"
+            android:drawablePadding="9dp"
             android:ems="10"
             android:hint="Password"
             android:inputType="textPersonName"
+            android:padding="6dp"
             android:paddingStart="20dp"
             android:password="true"
-            android:textSize="28sp"
-            android:textColorHint="@color/txt_primary"
             android:textColor="@color/txt_primary"
-            android:background="@drawable/background_outline"
-            android:padding="6dp"
-            android:drawableLeft="@drawable/baseline_info_24"
-            android:drawablePadding="9dp"/>
+            android:textColorHint="@color/txt_primary"
+            android:textSize="20sp" />
 
         <Space
             android:layout_width="match_parent"

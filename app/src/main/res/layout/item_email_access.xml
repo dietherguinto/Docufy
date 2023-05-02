@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp">
+
+    <TextView
+        android:id="@+id/txtEmailAccess"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Person"
+        android:background="@drawable/background_outline"
+        android:textColor="@color/black"
+        android:textSize="15dp"
+        android:padding="10dp">
+
+    </TextView>
+
+    <ImageButton
+        android:id="@+id/btnEmailRemove"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignEnd="@+id/txtEmailAccess"
+        android:layout_alignBottom="@+id/txtEmailAccess"
+        android:layout_marginEnd="8dp"
+        android:backgroundTint="#00F3F3F4"
+        android:src="@drawable/icon_delete_36"
+        app:tint="@color/tertiary" />
+
+</RelativeLayout>
