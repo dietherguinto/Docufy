@@ -413,7 +413,7 @@ public class FolderFragment extends AppCompatActivity{
     //Folder Creation Methods
     void CreateGroupDialog(){
         dialogBuilder = new AlertDialog.Builder(this);
-        final View groupPopView = getLayoutInflater().inflate(R.layout.dialog_group,null);
+        final View groupPopView = getLayoutInflater().inflate(R.layout.dialog_group_folder,null);
 
         popGroup_inputGroupName = groupPopView.findViewById(R.id.inputGroupName);
         popGroup_inputLayout = groupPopView.findViewById(R.id.inputLayout);
@@ -463,7 +463,7 @@ public class FolderFragment extends AppCompatActivity{
             @Override
             public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()){
-                    /*case R.id.popupFileMove:
+/*                    case R.id.popupFolderShare:
 
                         return true;*/
                     case R.id.popupFileDelete:

@@ -13,6 +13,8 @@ import com.google.firebase.storage.UploadTask;
 import com.gr8.knowledgemanagersystem.object.Group;
 import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class DAOGroups {
@@ -46,6 +48,12 @@ public class DAOGroups {
     }
     public Task<Void> deleteGroupStorage(Group group){
         return group.getGroupStoragePath().delete();
+    }
+    public Task<Void> updateShareAccess(Group group){
+        Map<String, Object> updates = new HashMap<>();
+        updates.put("emailList",group.getEmailList());
+        updates.put("groupAccessAll", group.getAccess());
+        return group.getGroupDbPath().updateChildren(updates);
     }
     void deleteStorageContents(StorageReference storageReference, OnCallBacks callBacks){
         storageReference.listAll().addOnSuccessListener(new OnSuccessListener<ListResult>() {

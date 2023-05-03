@@ -59,6 +59,9 @@ public class Group implements Serializable{
     public void setAllAccess(boolean allAccess){
         this.allAccess = allAccess;
     }
+    public void setEmailList(List<String> emailList){
+        this.emailList = emailList;
+    }
     public String getOwnerEmail(){
         return ownerEmail;
     }
@@ -66,6 +69,7 @@ public class Group implements Serializable{
     public boolean canBeAccessed(String email){
         if(allAccess)return true;
         if(ownerEmail.matches(email))return true;
+        if(emailList==null)return false;
         return emailList.contains(email);
     }
 
@@ -78,6 +82,7 @@ public class Group implements Serializable{
         result.put("groupName", groupName);
         result.put("ownerEmail",ownerEmail);
         result.put("emailList", emailList);
+        result.put("groupAccessAll",allAccess);
 
         // Serialize the Group object using its own toMap() method
         if (parentGroup != null) {
@@ -90,12 +95,24 @@ public class Group implements Serializable{
         Group parentGroup = null;
         String ownerEmail = (String) map.get("ownerEmail");
         List<String> emailList = (List<String>) map.get("emailList");
+        boolean accessAll = (boolean) map.get("groupAccessAll");
 
         Map<String, Object> parentMap = (Map<String, Object>) map.get("parentGroup");
         if (parentMap != null) {
             parentGroup = Group.fromMap(parentMap);
         }
-        return new Group(groupName,parentGroup,ownerEmail,emailList);
+        Group group = new Group(groupName,parentGroup,ownerEmail,emailList);
+        group.setAllAccess(accessAll);
+        return group;
+    }
+    public List<String> getEmailList(){
+        return emailList;
+    }
+    public boolean isOwner(String email){
+        return ownerEmail.matches(email);
+    }
+    public boolean getAccess(){
+        return allAccess;
     }
     public enum GroupRole{
         Editor,

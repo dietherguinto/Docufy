@@ -42,7 +42,12 @@ public class EmailAdapter extends RecyclerView.Adapter<EmailAdapter.MyViewHolder
     public void onBindViewHolder(@NonNull MyViewHolder holder, int position) {
         String email = emailList.get(position);
         holder.txtEmail.setText(email);
-        holder.btnRemove.setOnClickListener(v -> recyclerViewMethods.OnClick(v,position));
+        if(recyclerViewMethods!=null){
+            holder.btnRemove.setOnClickListener(v -> recyclerViewMethods.OnClick(v,position));
+            return;
+        }
+        holder.btnRemove.setVisibility(View.GONE);
+
     }
 
     @Override

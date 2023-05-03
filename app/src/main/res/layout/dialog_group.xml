@@ -80,7 +80,7 @@
                 android:id="@+id/btnEmailRemove"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_alignBottom="@+id/layoutEmailAdd"
+                android:layout_alignTop="@+id/layoutEmailAdd"
                 android:layout_alignEnd="@+id/layoutEmailAdd"
                 android:layout_marginEnd="8dp"
                 android:src="@drawable/icon_add"
