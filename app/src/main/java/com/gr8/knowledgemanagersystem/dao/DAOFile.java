@@ -7,6 +7,7 @@ import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.storage.FirebaseStorage;
+import com.google.firebase.storage.StorageMetadata;
 import com.google.firebase.storage.StorageReference;
 import com.google.firebase.storage.UploadTask;
 import com.gr8.knowledgemanagersystem.object.File;
@@ -33,10 +34,14 @@ public class DAOFile {
     StorageReference getParentStorageReference(File file){
         return FirebaseStorage.getInstance().getReferenceFromUrl(file.getParentGroupStoragePath());
     }
-    StorageReference getFileStorageReference(File file){
+    public StorageReference getFileStorageReference(File file){
         return getParentStorageReference(file).child("files").child(file.getFileFullName());
     }
     public StorageReference getStorageGroup(){return storageGroup;}
+
+    public Task<StorageMetadata> getFileSize(File file){
+        return getFileStorageReference(file).getMetadata();
+    }
 
     //Upload Methods
     public UploadTask uploadFileStorage(Uri fileUri, String fileExtension, String name,Group group){

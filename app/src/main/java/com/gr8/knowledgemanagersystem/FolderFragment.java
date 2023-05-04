@@ -177,6 +177,14 @@ public class FolderFragment extends AppCompatActivity{
         LoadAllFolder();
         CheckFolderEmpty();
     }
+    public boolean isImage(File file) {
+        String extension = file.getFileExtension();
+        return extension.equals("jpg") || extension.equals("png") || extension.equals("gif") || extension.equals("bmp") || extension.equals("webp");
+    }
+    public boolean isPdf(File file){
+        String extension = file.getFileExtension();
+        return extension.equals("pdf");
+    }
     //Recyclerview File Methods
     void LoadAllFile(){
         currentGroup.getGroupDbPath().child("files").addListenerForSingleValueEvent(new ValueEventListener() {
@@ -201,7 +209,14 @@ public class FolderFragment extends AppCompatActivity{
         return new FileAdapter.RecyclerViewMethods() {
             @Override
             public void OnClick(View v, int position) {
-                Intent intent = new Intent(getApplicationContext(),FileFragment.class);
+                Intent intent;
+                if(isImage(fileList.get(position))){
+                    intent = new Intent(getApplicationContext(),ImageFragment.class);
+                } else if(isPdf(fileList.get(position))) {
+                    intent = new Intent(getApplicationContext(),PDFViewer.class);
+                } else{
+                    intent = new Intent(getApplicationContext(),FileFragment.class);
+                }
                 intent.putExtra("file",(Serializable) fileList.get(position));
                 fileFragmentLauncher.launch(intent);
             }
@@ -379,7 +394,6 @@ public class FolderFragment extends AppCompatActivity{
         uploadIntent.setType("*/*");
         uploadActivityLauncher.launch(uploadIntent);
     }
-
 
     void UploadFile(Uri fileUri, String fileName){
         GonnaLoad(true);
