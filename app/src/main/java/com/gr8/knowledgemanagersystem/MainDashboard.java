@@ -43,6 +43,7 @@ import com.gr8.knowledgemanagersystem.adapter.EmailAdapter;
 import com.gr8.knowledgemanagersystem.adapter.GroupAdapter;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
+import com.gr8.knowledgemanagersystem.dialog.RenameDialog;
 import com.gr8.knowledgemanagersystem.object.Group;
 import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 
@@ -62,7 +63,7 @@ public class MainDashboard extends AppCompatActivity {
     DAOFile daoFile;
     TextView txtName;
     ImageButton btnSignOut;
-    FloatingActionButton btnAddGroup;
+    FloatingActionButton btnAddGroup, btnSearch;
     ProgressBar progressBar;
 
     AlertDialog.Builder dialogBuilder;
@@ -115,6 +116,7 @@ public class MainDashboard extends AppCompatActivity {
         daoFile = DAOFile.getInstance();
 
         btnAddGroup = this.findViewById(R.id.btnAdd);
+        btnSearch= this.findViewById(R.id.btnSearch);
         btnSignOut = this.findViewById(R.id.btnSignOut);
         progressBar = this.findViewById(R.id.progressBar);
 
@@ -134,12 +136,20 @@ public class MainDashboard extends AppCompatActivity {
         btnSignOut.setOnClickListener(v -> {
             RestartApplication();
         });
+        btnSearch.setOnClickListener(v -> {
+            SearchFunction();
+        });
+    }
+    void SearchFunction(){
+        Intent intent = new Intent(getApplicationContext(), SearchFragment.class);
+        startActivity(intent);
     }
     boolean CheckStringValidation(String input){
         String regex = "[.$#\\[\\]/]";
         return !input.matches(".*" + regex + ".*");
     }
     void RestartApplication(){
+        mAuth.signOut();
         Intent intent = new Intent(getApplicationContext(), LogIn.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivity(intent);
@@ -439,6 +449,9 @@ public class MainDashboard extends AppCompatActivity {
                         }
                         CreateDeleteDialog(groupDelete(),position);
                         return true;
+                    case R.id.popupRename:
+                        CreateGroupRenameDialog(groupList.get(position));
+                        return true;
                     default:
                         return false;
                 }
@@ -446,6 +459,34 @@ public class MainDashboard extends AppCompatActivity {
         });
         popup.inflate(R.menu.popup_folder);
         popup.show();
+    }
+    void CreateGroupRenameDialog(Group group){
+        RenameDialog renameDialog = new RenameDialog(this);
+        renameDialog.SetUpDialog(group.getGroupName(), new RenameDialog.RenameActions() {
+            @Override
+            public void ButtonCancel() {
+                renameDialog.dismiss();
+            }
+            @Override
+            public void ButtonRename() {
+                EditText inputName = renameDialog.inputName;
+                String name = inputName.getText().toString();
+                if(name.isEmpty()) {
+                    inputName.setError("Should not be empty");
+                    return;
+                }
+                if(name.equals(group.getGroupName())){
+                    renameDialog.dismiss();
+                    return;
+                }
+                daoGroups.RenameGroupName(group,name).addOnSuccessListener(unused -> {
+                    renameDialog.dismiss();
+                    CreateToast("Group Renamed");
+                    LoadAllGroup();
+                });
+            }
+        });
+        renameDialog.show();
     }
     void CreateDeleteDialog(DeleteInterface deleteInterface, int position){
 

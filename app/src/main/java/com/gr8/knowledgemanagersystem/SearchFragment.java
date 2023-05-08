@@ -18,6 +18,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
 import com.gr8.knowledgemanagersystem.adapter.FileAdapter;
 import com.gr8.knowledgemanagersystem.adapter.FolderAdapter;
+import com.gr8.knowledgemanagersystem.dao.DAOGroups;
 import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 
@@ -30,6 +31,7 @@ public class SearchFragment extends AppCompatActivity {
     Group currentGroup;
     String folderName;
     SearchView searchView;
+    DatabaseReference childReference;
 
     RecyclerView recyclerViewLayout;
     //
@@ -64,6 +66,10 @@ public class SearchFragment extends AppCompatActivity {
         currentGroup = (Group)getIntent().getSerializableExtra("group");
         if (currentGroup!= null) {
             folderName = currentGroup.getGroupName();
+            childReference = currentGroup.getGroupDbPath().child("children");
+        }else{
+            folderName = "Dashboard";
+            childReference = DAOGroups.getInstance().getDbGroup();
         }
 
         LoadCurrentAllFile();
@@ -163,6 +169,7 @@ public class SearchFragment extends AppCompatActivity {
         });
     }
     void LoadCurrentAllFile(){
+        if(currentGroup==null)return;
         currentGroup.getGroupDbPath().child("files").addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -178,7 +185,7 @@ public class SearchFragment extends AppCompatActivity {
         });
     }
     void LoadAllCurrentFolder(){
-        currentGroup.getGroupDbPath().child("children").addListenerForSingleValueEvent(new ValueEventListener() {
+        childReference.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 for(DataSnapshot childSnapShot : snapshot.getChildren()){
