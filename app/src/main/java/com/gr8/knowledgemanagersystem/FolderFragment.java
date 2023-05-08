@@ -28,6 +28,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
@@ -37,6 +38,7 @@ import com.gr8.knowledgemanagersystem.adapter.FileAdapter;
 import com.gr8.knowledgemanagersystem.adapter.FolderAdapter;
 import com.gr8.knowledgemanagersystem.dao.DAOFile;
 import com.gr8.knowledgemanagersystem.dao.DAOGroups;
+import com.gr8.knowledgemanagersystem.dialog.RenameDialog;
 import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
@@ -267,9 +269,9 @@ public class FolderFragment extends AppCompatActivity{
             @Override
             public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()){
-/*                    case R.id.popupFileMove:
-
-                        return true;*/
+                    case R.id.popupRename:
+                        CreateFileRenameDialog(fileList.get(position));
+                        return true;
                     case R.id.popupFileDelete:
                         CreateDeleteDialog(fileDelete(),position);
                         return true;
@@ -280,6 +282,34 @@ public class FolderFragment extends AppCompatActivity{
         });
         popup.inflate(R.menu.popup_file);
         popup.show();
+    }
+    void CreateFileRenameDialog(File file){
+        RenameDialog renameDialog = new RenameDialog(this);
+        renameDialog.SetUpDialog(file.getFileName(), new RenameDialog.RenameActions() {
+            @Override
+            public void ButtonCancel() {
+                renameDialog.dismiss();
+            }
+            @Override
+            public void ButtonRename() {
+                EditText inputName = renameDialog.inputName;
+                String name = inputName.getText().toString();
+                if(name.isEmpty()) {
+                    inputName.setError("Should not be empty");
+                    return;
+                }
+                if(name.equals(file.getFileName())){
+                    renameDialog.dismiss();
+                    return;
+                }
+                daoFile.RenameFile(file,name).addOnSuccessListener(unused -> {
+                    renameDialog.dismiss();
+                    CreateToast("File Renamed");
+                    LoadAllFile();
+                });
+            }
+        });
+        renameDialog.show();
     }
     DeleteInterface fileDelete(){
         return new DeleteInterface() {
@@ -373,8 +403,8 @@ public class FolderFragment extends AppCompatActivity{
         });
         popFile_btnUpload.setOnClickListener(v -> {
             String input = popFile_inputFileName.getText().toString();
-            if(!CheckStringValidation(input)){
-                popFile_inputLayout.setError("File name cannot contain \".$#\\[\\]/\" characters");
+            if(input.isEmpty()){
+                popFile_inputLayout.setError("File name cannot be Empty");
                 return;
             }
             popFile_inputLayout.setError(null);
@@ -441,8 +471,8 @@ public class FolderFragment extends AppCompatActivity{
         });
         popGroup_btnCreateGroup.setOnClickListener(v -> {
             String input = popGroup_inputGroupName.getText().toString();
-            if(!CheckStringValidation(input)){
-                popGroup_inputLayout.setError("Group name cannot contain \".$#\\[\\]/\" characters");
+            if(input.isEmpty()){
+                popGroup_inputLayout.setError("Group name cannot be empty");
                 return;
             }
             popGroup_inputLayout.setError(null);
@@ -478,9 +508,9 @@ public class FolderFragment extends AppCompatActivity{
             @Override
             public boolean onMenuItemClick(MenuItem item) {
                 switch (item.getItemId()){
-/*                    case R.id.popupFolderShare:
-
-                        return true;*/
+                    case R.id.popupRename:
+                        CreateGroupRenameDialog(groupList.get(position));
+                        return true;
                     case R.id.popupFileDelete:
                         CreateDeleteDialog(groupDelete(),position);
                         return true;
@@ -491,6 +521,34 @@ public class FolderFragment extends AppCompatActivity{
         });
         popup.inflate(R.menu.popup_file);
         popup.show();
+    }
+    void CreateGroupRenameDialog(Group group){
+        RenameDialog renameDialog = new RenameDialog(this);
+        renameDialog.SetUpDialog(group.getGroupName(), new RenameDialog.RenameActions() {
+            @Override
+            public void ButtonCancel() {
+                renameDialog.dismiss();
+            }
+            @Override
+            public void ButtonRename() {
+                EditText inputName = renameDialog.inputName;
+                String name = inputName.getText().toString();
+                if(name.isEmpty()) {
+                    inputName.setError("Should not be empty");
+                    return;
+                }
+                if(name.equals(group.getGroupName())){
+                    renameDialog.dismiss();
+                    return;
+                }
+                daoGroups.RenameGroupName(group,name).addOnSuccessListener(unused -> {
+                    renameDialog.dismiss();
+                    CreateToast("Group Renamed");
+                    LoadAllFolder();
+                });
+            }
+        });
+        renameDialog.show();
     }
     DeleteInterface groupDelete(){
         return new DeleteInterface() {

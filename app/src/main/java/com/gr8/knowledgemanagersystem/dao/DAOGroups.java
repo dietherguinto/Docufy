@@ -40,20 +40,25 @@ public class DAOGroups {
         return DAOGroups.instance;
     }
      public Task<Void> createDB(Group newGroup,Group currentGroup){
-        return currentGroup.getGroupDbPath().child("children").child(newGroup.getGroupName()).setValue(newGroup.toMap());
+        DatabaseReference groupRef =  currentGroup.getGroupDbPath().child("children").push();
+        newGroup.setKeyName(groupRef.getKey());
+        return groupRef.setValue(newGroup.toMap());
     }
     public Task<Void> createDB(Group newGroup){
-        //Map<String, Object> newGroupMap = newGroup.toMap();
-        return dbGroup.child(newGroup.getGroupName()).setValue(newGroup.toMap());
-    }
-    public Task<Void> deleteGroupStorage(Group group){
-        return group.getGroupStoragePath().delete();
+        DatabaseReference groupRef =  dbGroup.push();
+        newGroup.setKeyName(groupRef.getKey());
+        return groupRef.setValue(newGroup.toMap());
     }
     public Task<Void> updateShareAccess(Group group){
         Map<String, Object> updates = new HashMap<>();
         updates.put("emailList",group.getEmailList());
         updates.put("groupAccessAll", group.getAccess());
         return group.getGroupDbPath().updateChildren(updates);
+    }
+    public Task<Void> RenameGroupName(Group group, String newName){
+        Map<String, Object> updatedValues = new HashMap<>();
+        updatedValues.put("groupName", newName);
+        return group.getGroupDbPath().updateChildren(updatedValues);
     }
     void deleteStorageContents(StorageReference storageReference, OnCallBacks callBacks){
         storageReference.listAll().addOnSuccessListener(new OnSuccessListener<ListResult>() {
@@ -88,7 +93,7 @@ public class DAOGroups {
             }
         }).addOnFailureListener(e -> callBacks.OnFailure());
     }
-    public Task<Void> deleteGroupDb(Group group){
+    Task<Void> deleteGroupDb(Group group){
         return group.getGroupDbPath().removeValue();
     }
     public void DeleteGroup(Group group, OnCallBacks callBacks){
@@ -110,8 +115,5 @@ public class DAOGroups {
 
 
     public DatabaseReference getDbGroup(){return dbGroup;}
-    public UploadTask uploadFile(Uri fileUri, String fileExtension,String name){
-       return storageGroup.child(name+"."+fileExtension).putFile(fileUri);
-    }
 
 }

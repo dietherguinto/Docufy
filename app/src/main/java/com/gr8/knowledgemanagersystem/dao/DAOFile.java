@@ -18,6 +18,9 @@ import com.gr8.knowledgemanagersystem.object.File;
 import com.gr8.knowledgemanagersystem.object.Group;
 import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class DAOFile {
 
     StorageReference storageGroup;
@@ -40,6 +43,9 @@ public class DAOFile {
     }
     public StorageReference getFileStorageReference(File file){
         return getParentStorageReference(file).child("files").child(file.getKeyName());
+    }
+    public DatabaseReference getFileDBReference(File file){
+        return getParentDBReference(file).child("files").child(file.getKeyName());
     }
     public StorageReference getStorageGroup(){return storageGroup;}
 
@@ -81,6 +87,11 @@ public class DAOFile {
         return getParentStorageReference(file).child("files").child(file.getKeyName()).delete();
     }
     //
+    public Task<Void> RenameFile(File file, String newName){
+        Map<String, Object> updatedValues = new HashMap<>();
+        updatedValues.put("fileName", newName);
+        return getFileDBReference(file).updateChildren(updatedValues);
+    }
     //Download Methods
     public void DownloadFile(File file, OnCallBacks onCallBacks){
         String downloadsDirPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS).getPath();

@@ -14,6 +14,7 @@ import java.util.Map;
 public class Group implements Serializable{
 
     Group parentGroup;
+    String keyName;
     String groupName;
     String ownerEmail;
 
@@ -38,20 +39,20 @@ public class Group implements Serializable{
         return getGroupStoragePath().toString();
     }
     public DatabaseReference getGroupDbPath(){
-        if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(groupName);
-        return parentGroup.getGroupDbPath(true).child(groupName);
+        if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(getKeyName());
+        return parentGroup.getGroupDbPath(true).child(getKeyName());
     }
     private DatabaseReference getGroupDbPath(boolean recursive){
-        if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(groupName).child("children");
-        return parentGroup.getGroupDbPath(true).child(groupName).child("children");
+        if(parentGroup==null)return DAOGroups.getInstance().getDbGroup().child(getKeyName()).child("children");
+        return parentGroup.getGroupDbPath(true).child(getKeyName()).child("children");
     }
     public StorageReference getGroupStoragePath(){
-        if(parentGroup==null)return DAOFile.getInstance().getStorageGroup().child(groupName);
-        return parentGroup.getGroupStoragePath(true).child(groupName);
+        if(parentGroup==null)return DAOFile.getInstance().getStorageGroup().child(getKeyName());
+        return parentGroup.getGroupStoragePath(true).child(getKeyName());
     }
     private StorageReference getGroupStoragePath(boolean recursive){
-        if(parentGroup==null)return DAOFile.getInstance().getStorageGroup().child(groupName).child("children");
-        return parentGroup.getGroupStoragePath(true).child(groupName).child("children");
+        if(parentGroup==null)return DAOFile.getInstance().getStorageGroup().child(getKeyName()).child("children");
+        return parentGroup.getGroupStoragePath(true).child(getKeyName()).child("children");
     }
     public String getGroupName() {
         return groupName;
@@ -73,6 +74,14 @@ public class Group implements Serializable{
         return emailList.contains(email);
     }
 
+    public void setKeyName(String keyName) {
+        this.keyName = keyName;
+    }
+
+    public String getKeyName() {
+        return keyName;
+    }
+
     public void setGroupName(String groupName) {
         this.groupName = groupName;
     }
@@ -80,6 +89,7 @@ public class Group implements Serializable{
     public Map<String, Object> toMap() {
         HashMap<String, Object> result = new HashMap<>();
         result.put("groupName", groupName);
+        result.put("keyName",keyName);
         result.put("ownerEmail",ownerEmail);
         result.put("emailList", emailList);
         result.put("groupAccessAll",allAccess);
@@ -94,6 +104,7 @@ public class Group implements Serializable{
         String groupName = (String) map.get("groupName");
         Group parentGroup = null;
         String ownerEmail = (String) map.get("ownerEmail");
+        String keyName = (String) map.get("keyName");
         List<String> emailList = (List<String>) map.get("emailList");
         boolean accessAll = (boolean) map.get("groupAccessAll");
 
@@ -103,6 +114,7 @@ public class Group implements Serializable{
         }
         Group group = new Group(groupName,parentGroup,ownerEmail,emailList);
         group.setAllAccess(accessAll);
+        group.setKeyName(keyName);
         return group;
     }
     public List<String> getEmailList(){

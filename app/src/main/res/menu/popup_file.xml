@@ -2,6 +2,8 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@+id/popupFileDelete"
         android:title="Delete"></item>
+    <item android:id="@+id/popupRename"
+        android:title="Rename"></item>
 <!--    <item android:id="@+id/popupFileMove"
         android:title="Move"></item>-->
 </menu>
