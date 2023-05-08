@@ -67,6 +67,10 @@ public class Group implements Serializable{
         return ownerEmail;
     }
 
+    public Group getParentGroup() {
+        return parentGroup;
+    }
+
     public boolean canBeAccessed(String email){
         if(allAccess)return true;
         if(ownerEmail.matches(email))return true;

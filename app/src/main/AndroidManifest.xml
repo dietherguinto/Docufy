@@ -15,6 +15,9 @@
         android:theme="@style/Theme.KnowledgeManagerSystem"
         tools:targetApi="31">
         <activity
+            android:name=".MoveFragment"
+            android:exported="false" />
+        <activity
             android:name=".PDFViewer"
             android:exported="false" />
         <activity

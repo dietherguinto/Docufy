@@ -275,6 +275,9 @@ public class FolderFragment extends AppCompatActivity{
                     case R.id.popupFileDelete:
                         CreateDeleteDialog(fileDelete(),position);
                         return true;
+                    case R.id.popupMove:
+                        OpenMoveRequest();
+                        return true;
                     default:
                         return false;
                 }
@@ -282,6 +285,11 @@ public class FolderFragment extends AppCompatActivity{
         });
         popup.inflate(R.menu.popup_file);
         popup.show();
+    }
+    void OpenMoveRequest(){
+        Intent intent = new Intent(getApplicationContext(), MoveFragment.class);
+        intent.putExtra("group", (Serializable) currentGroup);
+        startActivity(intent);
     }
     void CreateFileRenameDialog(File file){
         RenameDialog renameDialog = new RenameDialog(this);
