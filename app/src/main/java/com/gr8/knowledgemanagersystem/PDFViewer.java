@@ -11,6 +11,7 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewTreeObserver;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -22,6 +23,7 @@ import android.widget.Toast;
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.RequestOptions;
 import com.bumptech.glide.request.target.Target;
+import com.github.barteksc.pdfviewer.PDFView;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.firebase.storage.FileDownloadTask;
@@ -37,10 +39,10 @@ public class PDFViewer extends AppCompatActivity {
     private static final int PERMISSIONS_REQUEST_WRITE_EXTERNAL_STORAGE = 123;
     DAOFile daoFile;
 
-    TextView txtFileName, txtOwnerName, txtFileSize;
+    TextView txtFileName, txtFileSize;
     ImageView btnDeleteFile,btnDownloadFile;
-    WebView webView;
     ImageButton btnBack;
+    PDFView pdfView;
 
     boolean isLoading =false;
     ProgressBar progressBar;
@@ -64,40 +66,51 @@ public class PDFViewer extends AppCompatActivity {
         daoFile = DAOFile.getInstance();
 
         txtFileName = findViewById(R.id.txtFileName);
-        txtOwnerName = findViewById(R.id.txtOwnerName);
         txtFileSize = findViewById(R.id.txtFileSize);
         btnDeleteFile = findViewById(R.id.btnDeleteFile);
         btnDownloadFile = findViewById(R.id.btnDownload);
         btnBack = findViewById(R.id.btnBack);
-        webView = findViewById(R.id.webView);
         progressBar = findViewById(R.id.progressBar);
+        pdfView = findViewById(R.id.pdfView);
         GonnaLoad(false);
 
         currentFile = (File)getIntent().getSerializableExtra("file");
         parentFolderFragment = (FolderFragment) getIntent().getSerializableExtra("folderFragment");
         if (currentFile!= null) {
             txtFileName.setText(currentFile.getFileName());
-            txtOwnerName.setText(currentFile.getUploadUser());
         }
         btnDeleteFile.setOnClickListener(v -> CreateDeleteDialog());
         btnDownloadFile.setOnClickListener(v->DownloadCurrentFile());
         btnBack.setOnClickListener(v -> {finish();});
-        try {
+        /*try {
             getPDFPreview();
         } catch (IOException e) {
             throw new RuntimeException(e);
-        }
+        }*/
         SetFileSize();
     }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if(hasFocus){
+            try {
+                getPDFPreview();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
+    }
+
     //Get Image Preview
     void getPDFPreview() throws IOException {
         StorageReference fileRef = daoFile.getFileStorageReference(currentFile);
-        fileRef.getDownloadUrl().addOnSuccessListener(uri -> {
-            webView.getSettings().setJavaScriptEnabled(true);
-            String pdfUrl = "https://docs.google.com/gview?embedded=true&url=" + uri.toString();
-            webView.loadUrl(pdfUrl);
+        java.io.File tempFile = java.io.File.createTempFile("File",currentFile.getFileExtension());
+        fileRef.getFile(tempFile).addOnSuccessListener(taskSnapshot -> {
+           pdfView.fromFile(tempFile).load();
+           CreateToast("Loaded");
         }).addOnFailureListener(e -> {
-            CreateToast("Something went wrong");
+            CreateToast("Pdf Cannot be Viewed");
         });
     }
     void SetFileSize(){

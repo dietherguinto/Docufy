@@ -398,19 +398,20 @@ public class FolderFragment extends AppCompatActivity{
     void UploadFile(Uri fileUri, String fileName){
         GonnaLoad(true);
         String fileExtension = getFileExtension(fileUri);
-        daoFile.uploadFileStorage(fileUri,fileExtension,fileName,currentGroup)
-                .addOnCompleteListener(task -> {
-
-                    File file = new File(fileName,fileExtension,mAuth.getCurrentUser().getEmail(),
-                            currentGroup.getGroupDbPathString(),currentGroup.getGroupStoragePathString());
-                    daoFile.uploadFileDB(file,currentGroup).addOnCompleteListener(task1 -> {
-                        LoadAllFile();
-                        CreateToast("Upload Success");
-                    });
-                }).addOnFailureListener(exception -> {
-                    CreateToast(exception.getMessage());
-                    GonnaLoad(false);
-                });
+        File file = new File(fileName,fileExtension,mAuth.getCurrentUser().getEmail(),
+                currentGroup.getGroupDbPathString(),currentGroup.getGroupStoragePathString());
+        daoFile.uploadFile(fileUri, file, currentGroup, new OnCallBacks() {
+            @Override
+            public void OnSuccess() {
+                LoadAllFile();
+                CreateToast("Upload Success");
+            }
+            @Override
+            public void OnFailure() {
+                CreateToast("Something went Wrong");
+                GonnaLoad(false);
+            }
+        });
     }
     private String getFileExtension(Uri uriFile){
 

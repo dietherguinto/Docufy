@@ -4,6 +4,7 @@ import java.io.Serializable;
 
 public class File implements Serializable {
 
+    String keyName;
     String fileName;
     String fileExtension;
     String uploadUser;
@@ -34,6 +35,9 @@ public class File implements Serializable {
     public void setFileName(String fileName) {
         this.fileName = fileName;
     }
+
+    public void setKeyName(String keyName){this.keyName = keyName;}
+    public String getKeyName(){return keyName;}
 
     public String getUploadUser() {
         return uploadUser;

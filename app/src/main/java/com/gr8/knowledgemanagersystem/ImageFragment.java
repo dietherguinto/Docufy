@@ -9,6 +9,7 @@ import androidx.core.content.ContextCompat;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
@@ -99,9 +100,12 @@ public class ImageFragment extends AppCompatActivity {
         fileRef.getFile(tempFile).addOnSuccessListener(new OnSuccessListener<FileDownloadTask.TaskSnapshot>() {
             @Override
             public void onSuccess(FileDownloadTask.TaskSnapshot taskSnapshot) {
+                DisplayMetrics displayMetrics = getResources().getDisplayMetrics();
+                int maxHeight = Math.round(100 * (displayMetrics.densityDpi / 160f));
+
                 RequestOptions requestOptions = new RequestOptions()
-                        .override(imgFilePreview.getWidth(), Target.SIZE_ORIGINAL)
-                        .centerCrop();
+                        .override(imgFilePreview.getWidth(), maxHeight)
+                        .fitCenter();
 
                 Glide.with(getApplicationContext())
                         .load(finalTempFile)

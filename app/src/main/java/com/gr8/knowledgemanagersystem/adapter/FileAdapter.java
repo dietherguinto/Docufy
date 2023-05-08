@@ -38,7 +38,7 @@ public class FileAdapter extends RecyclerView.Adapter<FileAdapter.MyViewHolder> 
     @Override
     public void onBindViewHolder(@NonNull MyViewHolder holder, int position) {
         File file = fileList.get(position);
-        holder.txtFile.setText(file.getFileName());
+        holder.txtFile.setText(file.getFileFullName());
         holder.layoutFile.setOnClickListener((v)->recyclerViewMethods.OnClick(v,position));
         holder.layoutFile.setOnLongClickListener(v -> {
             recyclerViewMethods.OnHold(v,position);

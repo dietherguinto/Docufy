@@ -3,6 +3,10 @@ package com.gr8.knowledgemanagersystem.dao;
 import android.net.Uri;
 import android.os.Environment;
 
+import androidx.annotation.NonNull;
+
+import com.google.android.gms.tasks.OnFailureListener;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
@@ -35,7 +39,7 @@ public class DAOFile {
         return FirebaseStorage.getInstance().getReferenceFromUrl(file.getParentGroupStoragePath());
     }
     public StorageReference getFileStorageReference(File file){
-        return getParentStorageReference(file).child("files").child(file.getFileFullName());
+        return getParentStorageReference(file).child("files").child(file.getKeyName());
     }
     public StorageReference getStorageGroup(){return storageGroup;}
 
@@ -44,12 +48,23 @@ public class DAOFile {
     }
 
     //Upload Methods
-    public UploadTask uploadFileStorage(Uri fileUri, String fileExtension, String name,Group group){
+    public void uploadFile(Uri fileUri, File file,Group group, OnCallBacks callBacks){
+         DatabaseReference fileRef = group.getGroupDbPath().child("files").push();
+         String keyName = fileRef.getKey();
+         StorageReference fileStorage = group.getGroupStoragePath().child("files").child(keyName);
+         fileStorage.putFile(fileUri).addOnSuccessListener(taskSnapshot -> {
+             file.setKeyName(keyName);
+             fileRef.setValue(file).addOnSuccessListener(unused -> {
+                 callBacks.OnSuccess();
+             }).addOnFailureListener(e -> callBacks.OnFailure());
+         }).addOnFailureListener(e -> callBacks.OnFailure());
+    }
+/*    UploadTask uploadFileStorage(Uri fileUri, String fileExtension, String name,Group group){
         return group.getGroupStoragePath().child("files").child(name+"."+fileExtension).putFile(fileUri);
     }
-    public Task<Void> uploadFileDB(File file, Group group){
+    Task<Void> uploadFileDB(File file, Group group){
         return group.getGroupDbPath().child("files").child(file.getFileName()).setValue(file);
-    }
+    }*/
     //
     //Delete Methods
     public void DeleteFile(File file, OnCallBacks onCallBacks){
@@ -60,10 +75,10 @@ public class DAOFile {
                 .addOnFailureListener(e -> onCallBacks.OnFailure());
     }
     private Task<Void> deleteFileDB(File file){
-        return getParentDBReference(file).child("files").child(file.getFileName()).removeValue();
+        return getParentDBReference(file).child("files").child(file.getKeyName()).removeValue();
     }
     private Task<Void> deleteFileStorage(File file){
-        return getParentStorageReference(file).child("files").child(file.getFileFullName()).delete();
+        return getParentStorageReference(file).child("files").child(file.getKeyName()).delete();
     }
     //
     //Download Methods
