@@ -33,6 +33,7 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.ValueEventListener;
 import com.gr8.knowledgemanagersystem.adapter.FileAdapter;
 import com.gr8.knowledgemanagersystem.adapter.FolderAdapter;
@@ -93,6 +94,7 @@ public class FolderFragment extends AppCompatActivity{
     //
     ProgressBar progressBar;
     boolean isLoading = false;
+    boolean isEmpty = true;
     //ActivityResultLauncher
     private final ActivityResultLauncher<Intent> fileFragmentLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(),
@@ -111,6 +113,22 @@ public class FolderFragment extends AppCompatActivity{
                         Intent data = result.getData();
                         Uri fileUri = data.getData();
                         CreateFileDialog(fileUri);
+                    }
+                }
+            });
+    ActivityResultLauncher<Intent> moveActivityLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            new ActivityResultCallback<ActivityResult>() {
+                @Override
+                public void onActivityResult(ActivityResult result) {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+                        Intent data = result.getData();
+                        if(data!=null){
+                            Group newGroup =(Group) data.getSerializableExtra("group");
+                            String message = (String) data.getStringExtra("message");
+                            ChangeContent(newGroup);
+                            CreateToast(message);
+                        }
                     }
                 }
             });
@@ -149,7 +167,7 @@ public class FolderFragment extends AppCompatActivity{
             txtFolderName.setText(folderName);
         }
 
-        CheckContents();
+        ChangeContent(currentGroup);
 
         ConcatAdapter concatAdapter = new ConcatAdapter(folderAdapter,fileAdapter);
         recyclerViewLayout.setAdapter(concatAdapter);
@@ -163,7 +181,10 @@ public class FolderFragment extends AppCompatActivity{
             startActivity(intent);
         });
     }
-
+    @Override
+    public void onBackPressed() {
+        GoBack();
+    }
     void GonnaLoad(boolean gonnaLoad){
         isLoading = gonnaLoad;
         if(gonnaLoad){
@@ -172,13 +193,37 @@ public class FolderFragment extends AppCompatActivity{
         }
         progressBar.setVisibility(View.INVISIBLE);
     }
-
+    void ChangeContent(Group group){
+        currentGroup = group;
+        txtFolderName.setText(group.getGroupName());
+        groupList.clear();
+        fileList.clear();
+        folderAdapter.notifyDataSetChanged();
+        fileAdapter.notifyDataSetChanged();
+        isEmpty=true;
+        CheckContents();
+    }
+    void GoBack(){
+        if(currentGroup.getParentGroup()==null){
+            this.finish();
+            return;
+        }
+        ChangeContent(currentGroup.getParentGroup());
+    }
     public void CheckContents(){
         GonnaLoad(true);
         LoadAllFile();
         LoadAllFolder();
-        CheckFolderEmpty();
     }
+    void CheckFolderEmpty(boolean empty){
+        if(!isEmpty)return;
+        if(!empty){
+            txtEmpty.setVisibility(View.INVISIBLE);
+            isEmpty=false;
+        }
+        else txtEmpty.setVisibility(View.VISIBLE);
+    }
+
     public boolean isImage(File file) {
         String extension = file.getFileExtension();
         return extension.equals("jpg") || extension.equals("png") || extension.equals("gif") || extension.equals("bmp") || extension.equals("webp");
@@ -198,6 +243,7 @@ public class FolderFragment extends AppCompatActivity{
                     fileList.add(file);
                 }
                 fileAdapter.notifyDataSetChanged();
+                CheckFolderEmpty(fileList.isEmpty());
                 GonnaLoad(false);
             }
 
@@ -240,6 +286,7 @@ public class FolderFragment extends AppCompatActivity{
                     groupList.add(group);
                 }
                 folderAdapter.notifyDataSetChanged();
+                CheckFolderEmpty(groupList.isEmpty());
                 GonnaLoad(false);
             }
             @Override
@@ -252,9 +299,10 @@ public class FolderFragment extends AppCompatActivity{
         return new FolderAdapter.RecyclerViewMethods() {
             @Override
             public void OnClick(View v, int position) {
-                Intent intent = new Intent(getApplicationContext(),FolderFragment.class);
+                ChangeContent(groupList.get(position));
+                /*Intent intent = new Intent(getApplicationContext(),FolderFragment.class);
                 intent.putExtra("group", (Serializable) groupList.get(position));
-                startActivity(intent);
+                startActivity(intent);*/
             }
 
             @Override
@@ -276,7 +324,10 @@ public class FolderFragment extends AppCompatActivity{
                         CreateDeleteDialog(fileDelete(),position);
                         return true;
                     case R.id.popupMove:
-                        OpenMoveRequest();
+                        OpenMoveRequest(fileList.get(position),true);
+                        return true;
+                    case R.id.popupCopy:
+                        OpenMoveRequest(fileList.get(position),false);
                         return true;
                     default:
                         return false;
@@ -286,10 +337,12 @@ public class FolderFragment extends AppCompatActivity{
         popup.inflate(R.menu.popup_file);
         popup.show();
     }
-    void OpenMoveRequest(){
+    void OpenMoveRequest(File file, boolean willMove){
         Intent intent = new Intent(getApplicationContext(), MoveFragment.class);
         intent.putExtra("group", (Serializable) currentGroup);
-        startActivity(intent);
+        intent.putExtra("file",(Serializable) file);
+        intent.putExtra("willMove",willMove);
+        moveActivityLauncher.launch(intent);
     }
     void CreateFileRenameDialog(File file){
         RenameDialog renameDialog = new RenameDialog(this);
@@ -519,7 +572,7 @@ public class FolderFragment extends AppCompatActivity{
                     case R.id.popupRename:
                         CreateGroupRenameDialog(groupList.get(position));
                         return true;
-                    case R.id.popupFileDelete:
+                    case R.id.popupDelete:
                         CreateDeleteDialog(groupDelete(),position);
                         return true;
                     default:
@@ -527,7 +580,7 @@ public class FolderFragment extends AppCompatActivity{
                 }
             }
         });
-        popup.inflate(R.menu.popup_file);
+        popup.inflate(R.menu.popup_folder_fragment);
         popup.show();
     }
     void CreateGroupRenameDialog(Group group){
@@ -549,10 +602,17 @@ public class FolderFragment extends AppCompatActivity{
                     renameDialog.dismiss();
                     return;
                 }
-                daoGroups.RenameGroupName(group,name).addOnSuccessListener(unused -> {
-                    renameDialog.dismiss();
-                    CreateToast("Group Renamed");
-                    LoadAllFolder();
+                daoGroups.RenameGroupName(group, name, new OnCallBacks() {
+                    @Override
+                    public void OnSuccess() {
+                        renameDialog.dismiss();
+                        CreateToast("Group Renamed");
+                        LoadAllFolder();
+                    }
+                    @Override
+                    public void OnFailure() {
+
+                    }
                 });
             }
         });
@@ -589,12 +649,6 @@ public class FolderFragment extends AppCompatActivity{
     void CreateToast(String text){
         Toast.makeText(FolderFragment.this,text,Toast.LENGTH_SHORT).show();
 
-    }
-    void CheckFolderEmpty(){
-        if(!groupList.isEmpty()|!fileList.isEmpty()){
-            txtEmpty.setVisibility(View.INVISIBLE);
-        }
-        else txtEmpty.setVisibility(View.VISIBLE);
     }
 
 }

@@ -4,6 +4,8 @@
         android:title="Delete"></item>
     <item android:id="@+id/popupRename"
         android:title="Rename"></item>
+    <item android:id="@+id/popupCopy"
+        android:title="Copy"></item>
     <item android:id="@+id/popupMove"
         android:title="Move"></item>
 </menu>

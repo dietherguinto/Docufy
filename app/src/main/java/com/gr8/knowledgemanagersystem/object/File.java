@@ -44,9 +44,17 @@ public class File implements Serializable {
     }
 
     public String getParentGroupDBPath(){return parentGroupDBPath;}
+
+    public void setParentGroupDBPath(String parentGroupDBPath) {
+        this.parentGroupDBPath = parentGroupDBPath;
+    }
+
     public String getParentGroupStoragePath(){return parentGroupStoragePath;}
 
-/*    public void setParentGroup(Group parentGroup){
+    public void setParentGroupStoragePath(String parentGroupStoragePath) {
+        this.parentGroupStoragePath = parentGroupStoragePath;
+    }
+    /*    public void setParentGroup(Group parentGroup){
         this.parentGroup = parentGroup;
     }
     public Group getParentGroup(){return parentGroup;}*/

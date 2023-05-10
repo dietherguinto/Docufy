@@ -479,10 +479,17 @@ public class MainDashboard extends AppCompatActivity {
                     renameDialog.dismiss();
                     return;
                 }
-                daoGroups.RenameGroupName(group,name).addOnSuccessListener(unused -> {
-                    renameDialog.dismiss();
-                    CreateToast("Group Renamed");
-                    LoadAllGroup();
+                daoGroups.RenameGroupName(group, name, new OnCallBacks() {
+                    @Override
+                    public void OnSuccess() {
+                        renameDialog.dismiss();
+                        CreateToast("Group Renamed");
+                        LoadAllGroup();
+                    }
+                    @Override
+                    public void OnFailure() {
+
+                    }
                 });
             }
         });

@@ -6,6 +6,29 @@
     android:layout_height="match_parent"
     tools:context=".MoveFragment">
 
+    <TextView
+        android:id="@+id/txtEmpty"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        android:text="Folder is Empty"
+        android:textSize="34sp"
+        android:visibility="invisible"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.498"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/layoutRecyclerView" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="?android:attr/progressBarStyle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="64dp"
+        app:layout_constraintBottom_toBottomOf="@+id/layoutRecyclerView"
+        app:layout_constraintEnd_toStartOf="@+id/btnMove"
+        app:layout_constraintStart_toEndOf="@+id/btnCancel" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/layoutRecyclerView"
         android:layout_width="0dp"
@@ -38,8 +61,9 @@
             app:fabCustomSize="75dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:maxImageSize="64dp"
+            app:maxImageSize="40dp"
             app:srcCompat="@drawable/icon_back"
+            android:outlineSpotShadowColor="@color/secondary"
             app:tint="@color/primary" />
 
         <TextView
@@ -80,4 +104,5 @@
         app:maxImageSize="64dp"
         app:srcCompat="@drawable/icon_move"
         app:tint="@color/primary" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

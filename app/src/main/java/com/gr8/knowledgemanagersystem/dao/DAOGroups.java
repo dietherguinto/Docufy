@@ -2,10 +2,15 @@ package com.gr8.knowledgemanagersystem.dao;
 
 import android.net.Uri;
 
+import androidx.annotation.NonNull;
+
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.ListResult;
 import com.google.firebase.storage.StorageReference;
@@ -13,7 +18,9 @@ import com.google.firebase.storage.UploadTask;
 import com.gr8.knowledgemanagersystem.object.Group;
 import com.gr8.knowledgemanagersystem.tools.OnCallBacks;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -55,10 +62,41 @@ public class DAOGroups {
         updates.put("groupAccessAll", group.getAccess());
         return group.getGroupDbPath().updateChildren(updates);
     }
-    public Task<Void> RenameGroupName(Group group, String newName){
+    public void RenameGroupName(Group group, String newName, OnCallBacks callBacks){
         Map<String, Object> updatedValues = new HashMap<>();
         updatedValues.put("groupName", newName);
-        return group.getGroupDbPath().updateChildren(updatedValues);
+        group.getGroupDbPath().updateChildren(updatedValues).addOnSuccessListener(unused -> {
+            group.getGroupDbPath().child("children")
+                    .addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot snapshot) {
+                    List<Group> groupList = new ArrayList<>();
+                    for(DataSnapshot childSnapShot : snapshot.getChildren()){
+                        Group group = Group.fromMap((HashMap<String, Object>)childSnapShot.getValue());
+                        groupList.add(group);
+                    }
+                    if(groupList.isEmpty()){
+                        callBacks.OnSuccess();
+                    }
+                    AtomicInteger groupCounter = new AtomicInteger(groupList.size());
+                    for(Group group:groupList){
+                        UpdateParentName(group, newName).addOnSuccessListener(unused1 -> {
+                            if (groupCounter.decrementAndGet() == 0) {
+                                callBacks.OnSuccess();
+                            }
+                        });
+                    }
+                }
+                @Override
+                public void onCancelled(@NonNull DatabaseError error) {
+                }
+            });
+        });
+    }
+    public Task<Void> UpdateParentName(Group group, String name){
+        Map<String, Object> updatedValues = new HashMap<>();
+        updatedValues.put("groupName", name);
+        return group.getGroupDbPath().child("parentGroup").updateChildren(updatedValues);
     }
     void deleteStorageContents(StorageReference storageReference, OnCallBacks callBacks){
         storageReference.listAll().addOnSuccessListener(new OnSuccessListener<ListResult>() {

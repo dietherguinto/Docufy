@@ -8,8 +8,11 @@ import androidx.annotation.NonNull;
 import com.google.android.gms.tasks.OnFailureListener;
 import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.gms.tasks.Task;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 import com.google.firebase.storage.FirebaseStorage;
 import com.google.firebase.storage.StorageMetadata;
 import com.google.firebase.storage.StorageReference;
@@ -65,7 +68,69 @@ public class DAOFile {
              }).addOnFailureListener(e -> callBacks.OnFailure());
          }).addOnFailureListener(e -> callBacks.OnFailure());
     }
-/*    UploadTask uploadFileStorage(Uri fileUri, String fileExtension, String name,Group group){
+    public void MoveFile(File file, Group desiredGroup, OnCallBacks callBacks){
+        CopyFile(file, desiredGroup, new OnCallBacks() {
+            @Override
+            public void OnSuccess() {
+                getFileDBReference(file).removeValue().addOnSuccessListener(new OnSuccessListener<Void>() {
+                    @Override
+                    public void onSuccess(Void unused) {
+                        getFileStorageReference(file).delete().addOnSuccessListener(new OnSuccessListener<Void>() {
+                            @Override
+                            public void onSuccess(Void unused) {
+                                callBacks.OnSuccess();
+                            }
+                        });
+                    }
+                }).addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        callBacks.OnFailure();
+                    }
+                });
+            }
+
+            @Override
+            public void OnFailure() {
+                callBacks.OnFailure();
+            }
+        });
+    }
+    public void CopyFile(File file, Group desiredGroup, OnCallBacks callBacks){
+        DatabaseReference fileDB = getFileDBReference(file);
+        fileDB.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                DatabaseReference newPath = desiredGroup.getGroupDbPath().child("files").push();
+                StorageReference newStorage = desiredGroup.getGroupStoragePath().child("files")
+                        .child(newPath.getKey());
+                File newFile = snapshot.getValue(File.class);
+                newFile.setKeyName(newPath.getKey());
+                newFile.setParentGroupDBPath(desiredGroup.getGroupDbPathString());
+                newFile.setParentGroupStoragePath(desiredGroup.getGroupStoragePathString());
+                newPath.setValue(newFile).addOnSuccessListener(new OnSuccessListener<Void>() {
+                    @Override
+                    public void onSuccess(Void unused) {
+                        getFileStorageReference(file).getBytes(Long.MAX_VALUE).addOnSuccessListener(bytes -> {
+                            newStorage.putBytes(bytes).addOnSuccessListener(taskSnapshot -> {
+                               callBacks.OnSuccess();
+                            });
+                        });
+                    }
+                }).addOnFailureListener(new OnFailureListener() {
+                    @Override
+                    public void onFailure(@NonNull Exception e) {
+                        callBacks.OnFailure();
+                    }
+                });
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+
+            }
+        });
+    }
+/*  UploadTask uploadFileStorage(Uri fileUri, String fileExtension, String name,Group group){
         return group.getGroupStoragePath().child("files").child(name+"."+fileExtension).putFile(fileUri);
     }
     Task<Void> uploadFileDB(File file, Group group){
